@@ -73,7 +73,7 @@ function Login() {
         return;
       }
 
-      // Saves the returned user data in the browser's local storage.
+      // Saves the returned user data in the browser's session storage.
       // JSON.stringify converts the JavaScript object into a string.
       sessionStorage.setItem('user', JSON.stringify(data));
 

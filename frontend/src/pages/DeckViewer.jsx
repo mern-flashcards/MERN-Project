@@ -1,6 +1,4 @@
-
 import { useEffect, useState } from "react";
-
 import "./DeckViewer.css";
 
 const API_BASE = "";
@@ -61,6 +59,62 @@ function DeckViewer({ deckId }) {
   }, [deckId]);
 
   const currentCard = cards[currentIndex];
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      const activeElement = document.activeElement;
+      const isTyping =
+        activeElement.tagName === "INPUT" ||
+        activeElement.tagName === "TEXTAREA" ||
+        activeElement.isContentEditable;
+
+      if (isTyping || showAddForm || !currentCard) {
+        return;
+      }
+
+      switch (event.code) {
+        case "Space":
+          event.preventDefault();
+          setShowBack((previous) => !previous);
+          break;
+
+        case "ArrowUp":
+          event.preventDefault();
+          setShowBack(false);
+          break;
+
+        case "ArrowDown":
+          event.preventDefault();
+          setShowBack(true);
+          break;
+
+        case "ArrowRight":
+          event.preventDefault();
+          if (currentIndex < cards.length - 1) {
+            setCurrentIndex((previous) => previous + 1);
+            setShowBack(false);
+          }
+          break;
+
+        case "ArrowLeft":
+          event.preventDefault();
+          if (currentIndex > 0) {
+            setCurrentIndex((previous) => previous - 1);
+            setShowBack(false);
+          }
+          break;
+
+        default:
+          break;
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [currentIndex, cards.length, currentCard, showAddForm]);
 
   const filteredCards = cards
     .map((card, index) => ({ card, index }))
