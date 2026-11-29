@@ -19,12 +19,43 @@ function DeckViewer({ deckId }) {
   const [saving, setSaving] = useState(false);
   const [cardError, setCardError] = useState("");
 
+  const [showDifficulty, setShowDifficulty] = useState(false);
+  const [difficulty, setDifficulty] = useState(null);
+  const [averageDifficulty, setAverageDifficulty] = useState(0);
+  const [ratingCount, setRatingCount] = useState(0);
+  const [savingRating, setSavingRating] = useState(false);
+  const [ratingError, setRatingError] = useState("");
+
+  const difficultyLabels = [
+    "Very Easy",
+    "Easy",
+    "Medium",
+    "Hard",
+    "Very Hard",
+  ];
+
+  function getUserId() {
+    try {
+      const user = JSON.parse(sessionStorage.getItem("user"));
+      return user?._id || user?.id || user?.userId || null;
+    } catch {
+      return null;
+    }
+  }
+
   useEffect(() => {
     let cancelled = false;
 
     async function loadDeck() {
       try {
-        const response = await fetch(`${API_BASE}/decks/${deckId}`);
+        const userId = getUserId();
+        const query = userId
+          ? `?userId=${encodeURIComponent(userId)}`
+          : "";
+
+        const response = await fetch(
+          `${API_BASE}/decks/${deckId}${query}`
+        );
         const data = await response.json();
 
         if (!response.ok) {
@@ -39,6 +70,12 @@ function DeckViewer({ deckId }) {
           setDeck(data.deck);
           setCards(sortedCards);
           setCurrentIndex(0);
+
+          setAverageDifficulty(
+            data.ratingStats?.averageDifficulty || 0
+          );
+          setRatingCount(data.ratingStats?.ratingCount || 0);
+          setDifficulty(data.ratingStats?.userDifficulty || null);
         }
       } catch (err) {
         if (!cancelled) {
@@ -136,6 +173,49 @@ function DeckViewer({ deckId }) {
     window.location.href = "/dashboard";
   }
 
+  async function handleDifficultyRating(value) {
+    const userId = getUserId();
+
+    if (!userId) {
+      setRatingError("Please log in before rating this deck.");
+      return;
+    }
+
+    setSavingRating(true);
+    setRatingError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/decks/${deckId}/ratings`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId,
+            difficulty: value,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to save rating.");
+      }
+
+      setDifficulty(data.ratingStats.userDifficulty);
+      setAverageDifficulty(data.ratingStats.averageDifficulty);
+      setRatingCount(data.ratingStats.ratingCount);
+      setShowDifficulty(false);
+    } catch (err) {
+      setRatingError(err.message);
+    } finally {
+      setSavingRating(false);
+    }
+  }
+
   async function handleAddCard(event) {
     event.preventDefault();
 
@@ -205,12 +285,102 @@ function DeckViewer({ deckId }) {
           ← Dashboard
         </button>
 
-        <div>
+        <div className="deck-title-area">
           <h1>{deck?.deckName || "Untitled Deck"}</h1>
           <p>{deck?.description || "Study your flashcards."}</p>
         </div>
 
-        <span>{cards.length} cards</span>
+        <div className="deck-header-right">
+          <span>{cards.length} cards</span>
+
+          <div className="deck-rating">
+            <div className="deck-rating-overview">
+              <div
+                className={`deck-rating-score ${
+                  averageDifficulty > 0
+                    ? `score-${Math.floor(averageDifficulty)}`
+                    : ""
+                }`}
+              >
+                <strong>
+                  {averageDifficulty > 0
+                    ? averageDifficulty.toFixed(1)
+                    : "—"}
+                </strong>
+                <span>/ 5</span>
+              </div>
+
+              <div className="deck-rating-details">
+                <strong>Deck difficulty</strong>
+                <span>
+                  {ratingCount === 0
+                    ? "No ratings yet"
+                    : `${ratingCount} ${
+                        ratingCount === 1 ? "rating" : "ratings"
+                      }`}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="deck-rating-button"
+              onClick={() => {
+                setShowDifficulty((previous) => !previous);
+                setRatingError("");
+              }}
+              disabled={savingRating}
+            >
+              {difficulty ? "Change your rating" : "Rate this deck"}
+              <span>{showDifficulty ? "−" : "+"}</span>
+            </button>
+
+            {showDifficulty && (
+              <div className="deck-rating-picker">
+                <p>How difficult is this deck?</p>
+
+                <div className="deck-rating-options">
+                  {difficultyLabels.map((label, index) => {
+                    const value = index + 1;
+
+                    return (
+                      <button
+                        type="button"
+                        key={value}
+                        className={
+                          difficulty === value ? "selected" : ""
+                        }
+                        disabled={savingRating}
+                        onClick={() => handleDifficultyRating(value)}
+                      >
+                        <strong>{value}</strong>
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {savingRating && (
+                  <p className="deck-rating-status">Saving rating...</p>
+                )}
+
+                {ratingError && (
+                  <p className="add-card-error">{ratingError}</p>
+                )}
+              </div>
+            )}
+
+            {!showDifficulty && ratingError && (
+              <p className="add-card-error">{ratingError}</p>
+            )}
+
+            {difficulty && !showDifficulty && (
+              <p className="deck-rating-your-score">
+                Your rating: {difficulty}/5 · {difficultyLabels[difficulty - 1]}
+              </p>
+            )}
+          </div>
+        </div>
       </header>
 
       <div className="deck-page-content">
@@ -222,7 +392,7 @@ function DeckViewer({ deckId }) {
               </p>
 
               <button
-                className="study-flashcard"
+                className={`study-flashcard ${showBack ? "flipped" : ""}`}
                 onClick={() => setShowBack((previous) => !previous)}
               >
                 <span className="study-flashcard-label">
@@ -316,13 +486,15 @@ function DeckViewer({ deckId }) {
             </form>
           )}
 
-          <input
-            className="deck-card-search"
-            type="search"
-            placeholder="Search cards..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+          {selectedClass && (
+            <input
+              className="deck-card-search"
+              type="search"
+              placeholder="Search cards..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          )}
 
           <div className="deck-sidebar-list">
             {filteredCards.map(({ card, index }) => (

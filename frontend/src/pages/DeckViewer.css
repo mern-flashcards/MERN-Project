@@ -1,4 +1,3 @@
-
 .deck-page {
   min-height: 100vh;
   padding: 30px 5%;
@@ -8,7 +7,7 @@
 
 .deck-page-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 25px;
   margin-bottom: 35px;
 }
@@ -25,11 +24,20 @@
   font-size: 14px;
 }
 
-.deck-page-header > span {
+.deck-header-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
   margin-left: auto;
+  flex-shrink: 0;
+}
+
+.deck-header-right > span {
+  padding-top: 10px;
   color: #5b4bdb;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .deck-back-button {
@@ -39,6 +47,93 @@
   background: white;
   color: #5b4bdb;
   cursor: pointer;
+}
+
+.deck-title-area {
+  position: relative;
+}
+
+.deck-difficulty {
+  position: relative;
+  margin-top: 10px;
+}
+
+.difficulty-toggle {
+  padding: 7px 11px;
+  border: 1px solid #dedee8;
+  border-radius: 7px;
+  background: white;
+  color: #5b4bdb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.difficulty-toggle span {
+  margin-left: 8px;
+  font-size: 9px;
+}
+
+.difficulty-selector {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 260px;
+  padding: 14px;
+  border: 1px solid #e5e5ed;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 5px 18px rgba(30, 25, 70, 0.12);
+}
+
+.difficulty-selector p {
+  margin: 0 0 12px;
+  color: #29293c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.difficulty-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.difficulty-options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  border: 1px solid #e5e5ed;
+  border-radius: 7px;
+  background: white;
+  color: #55536a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.difficulty-options button:hover,
+
+.difficulty-options button.selected {
+  border-color: #b9b2f5;
+  background: #f0edff;
+  color: #5b4bdb;
+}
+
+.difficulty-options button strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f0eff5;
+  font-size: 12px;
+}
+
+.difficulty-options button span {
+  font-size: 12px;
 }
 
 .deck-page-content {
@@ -75,6 +170,10 @@
   background: white;
   box-shadow: 0 4px 15px rgba(30, 25, 70, 0.05);
   cursor: pointer;
+}
+
+.study-flashcard.flipped {
+  background: #f0edff;
 }
 
 .study-flashcard:hover {
@@ -157,6 +256,7 @@
   display: flex;
   flex-direction: column;
   max-height: 750px;
+  margin-top: 33px;
   padding: 18px;
   border: 1px solid #e5e5ed;
   border-radius: 12px;
@@ -342,7 +442,6 @@
   .deck-page-content {
     grid-template-columns: 1fr;
   }
-
   .deck-card-sidebar {
     max-height: 500px;
   }
@@ -352,17 +451,219 @@
   .deck-page {
     padding: 20px 15px;
   }
-
   .deck-page-header {
     flex-wrap: wrap;
     gap: 12px;
   }
-
-  .deck-page-header > span {
+  .deck-header-right {
+    width: 100%;
     margin-left: 0;
+    justify-content: flex-end;
   }
-
+  .deck-header-right .deck-rating {
+    max-width: 430px;
+  }
   .study-flashcard-text {
     font-size: 16px;
   }
+}
+
+\* Deck difficulty rating \*
+
+.deck-rating {
+  margin-top: 0;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 430px;
+  padding: 15px 18px;
+  background: #ffffff;
+  border: 1px solid #e8e6f0;
+  border-radius: 12px;
+}
+
+.deck-rating-overview {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.deck-rating-score strong {
+  font-size: 27px;
+  color: #29243d;
+}
+
+.deck-rating-score.score-1 strong {
+  color: #22a06b;
+}
+
+.deck-rating-score.score-2 strong {
+  color: #8bbd45;
+}
+
+.deck-rating-score.score-3 strong {
+  color: #d2ae35;
+}
+
+.deck-rating-score.score-4 strong {
+  color: #e68b35;
+}
+
+.deck-rating-score.score-5 strong {
+  color: #dc4d4d;
+}
+
+.deck-rating-score strong {
+  font-size: 27px;
+  color: #29243d;
+}
+
+.deck-rating-score span {
+  color: #888397;
+  font-size: 14px;
+}
+
+.deck-rating-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.deck-rating-details strong {
+  font-size: 13px;
+  color: #353044;
+}
+
+.deck-rating-details span {
+  font-size: 12px;
+  color: #888397;
+}
+
+.deck-rating-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #e5e1f2;
+  border-radius: 8px;
+  background: #f8f7fc;
+  color: #6554a4;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.deck-rating-button:hover {
+  background: #f0edff;
+}
+
+.deck-rating-button span {
+  font-size: 18px;
+}
+
+.deck-rating-picker {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid #eeecf3;
+}
+
+.deck-rating-picker > p {
+  margin: 0 0 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #353044;
+}
+
+.deck-rating-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.deck-rating-options button {
+  min-width: 0;
+  padding: 10px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e8e6f0;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.deck-rating-options button strong {
+  font-size: 17px;
+}
+
+.deck-rating-options button span {
+  font-size: 9px;
+  text-align: center;
+  color: #777286;
+}
+
+.deck-rating-options button:nth-child(1) strong {
+  color: #22a06b;
+}
+
+.deck-rating-options button:nth-child(2) strong {
+  color: #8bbd45;
+}
+
+.deck-rating-options button:nth-child(3) strong {
+  color: #d2ae35;
+}
+
+.deck-rating-options button:nth-child(4) strong {
+  color: #e68b35;
+}
+
+.deck-rating-options button:nth-child(5) strong {
+  color: #dc4d4d;
+}
+
+.deck-rating-options button:hover,
+
+.deck-rating-options button.selected {
+  background: #f8f7fc;
+  border-color: #b8a9ed;
+  transform: translateY(-2px);
+}
+
+.deck-rating-options button.selected {
+  background: #f0edff;
+  border-width: 2px;
+}
+
+.deck-rating-options button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.deck-rating-your-score {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #888397;
+}
+
+.deck-rating-status {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+  color: #777286 !important;
+}
+
+@media (max-width: 600px) {
+  .deck-rating {
+    max-width: 100%;
+  }
+}
+
+.deck-back-button {
+  align-self: flex-start;
+  flex-shrink: 0;
+  margin-top: 0;
 }
