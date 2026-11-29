@@ -36,7 +36,7 @@ function DeckViewer({ deckId }) {
 
   function getUserId() {
     try {
-      const user = JSON.parse(sessionStorage.getItem("user"));
+      const user = JSON.parse(localStorage.getItem("user"));
       return user?._id || user?.id || user?.userId || null;
     } catch {
       return null;
@@ -486,15 +486,13 @@ function DeckViewer({ deckId }) {
             </form>
           )}
 
-          {selectedClass && (
-            <input
-              className="deck-card-search"
-              type="search"
-              placeholder="Search cards..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          )}
+          <input
+            className="deck-card-search"
+            type="search"
+            placeholder="Search cards..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
 
           <div className="deck-sidebar-list">
             {filteredCards.map(({ card, index }) => (

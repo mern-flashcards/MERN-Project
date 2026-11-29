@@ -1,8 +1,6 @@
 
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
 import DeckCard from "./DeckCard";
-
 import "./DeckPanel.css";
 
 function DeckPanel({
@@ -17,6 +15,11 @@ function DeckPanel({
   const [description, setDescription] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setSearch("");
+    setShowCreateForm(false);
+  }, [selectedClass?._id]);
 
   const filteredDecks = decks.filter((deck) =>
     (deck.deckName || "").toLowerCase().includes(search.toLowerCase())
@@ -68,26 +71,27 @@ function DeckPanel({
         </span>
       </div>
 
-      <input
-        className="panel-search"
-        type="search"
-        placeholder="Search decks..."
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        disabled={!selectedClass}
-      />
-
       {selectedClass && (
-        <button
-          type="button"
-          className="create-deck-button"
-          onClick={() => {
-            setShowCreateForm(!showCreateForm);
-            setError("");
-          }}
-        >
-          + Create Deck
-        </button>
+        <>
+          <input
+            className="panel-search"
+            type="search"
+            placeholder="Search decks..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+
+          <button
+            type="button"
+            className="create-deck-button"
+            onClick={() => {
+              setShowCreateForm(!showCreateForm);
+              setError("");
+            }}
+          >
+            + Create Deck
+          </button>
+        </>
       )}
 
       {showCreateForm && (
