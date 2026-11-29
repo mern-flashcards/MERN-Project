@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import "./DeckViewer.css";
 
@@ -18,6 +19,9 @@ function DeckViewer({ deckId }) {
   const [back, setBack] = useState("");
   const [saving, setSaving] = useState(false);
   const [cardError, setCardError] = useState("");
+
+  const [deletingCardId, setDeletingCardId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
 
   const [showDifficulty, setShowDifficulty] = useState(false);
   const [difficulty, setDifficulty] = useState(null);
@@ -43,6 +47,46 @@ function DeckViewer({ deckId }) {
     }
   }
 
+  function getCreatorId(card) {
+    if (!card?.createdBy) return null;
+
+    return typeof card.createdBy === "object"
+      ? card.createdBy._id?.toString()
+      : card.createdBy.toString();
+  }
+
+  function getCreatorName(card) {
+    const creator = card?.createdBy;
+
+    if (!creator || typeof creator !== "object") {
+      return "";
+    }
+
+    const name = `${creator.firstName || ""} ${creator.lastName || ""}`.trim();
+
+    return name || creator.login || "";
+  }
+
+  function isCardCreator(card) {
+    const userId = getUserId();
+    return !!userId && getCreatorId(card) === userId.toString();
+  }
+
+  function canDeleteCard(card) {
+    const userId = getUserId();
+
+    if (!userId || !card) {
+      return false;
+    }
+
+    const deckOwnerId = deck?.userId?._id || deck?.userId;
+
+    return (
+      deckOwnerId?.toString() === userId.toString() ||
+      isCardCreator(card)
+    );
+  }
+
   useEffect(() => {
     let cancelled = false;
 
@@ -53,9 +97,7 @@ function DeckViewer({ deckId }) {
           ? `?userId=${encodeURIComponent(userId)}`
           : "";
 
-        const response = await fetch(
-          `${API_BASE}/decks/${deckId}${query}`
-        );
+        const response = await fetch(`${API_BASE}/decks/${deckId}${query}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -71,9 +113,7 @@ function DeckViewer({ deckId }) {
           setCards(sortedCards);
           setCurrentIndex(0);
 
-          setAverageDifficulty(
-            data.ratingStats?.averageDifficulty || 0
-          );
+          setAverageDifficulty(data.ratingStats?.averageDifficulty || 0);
           setRatingCount(data.ratingStats?.ratingCount || 0);
           setDifficulty(data.ratingStats?.userDifficulty || null);
         }
@@ -114,17 +154,14 @@ function DeckViewer({ deckId }) {
           event.preventDefault();
           setShowBack((previous) => !previous);
           break;
-
         case "ArrowUp":
           event.preventDefault();
           setShowBack(false);
           break;
-
         case "ArrowDown":
           event.preventDefault();
           setShowBack(true);
           break;
-
         case "ArrowRight":
           event.preventDefault();
           if (currentIndex < cards.length - 1) {
@@ -132,7 +169,6 @@ function DeckViewer({ deckId }) {
             setShowBack(false);
           }
           break;
-
         case "ArrowLeft":
           event.preventDefault();
           if (currentIndex > 0) {
@@ -140,7 +176,6 @@ function DeckViewer({ deckId }) {
             setShowBack(false);
           }
           break;
-
         default:
           break;
       }
@@ -167,6 +202,7 @@ function DeckViewer({ deckId }) {
   function selectCard(index) {
     setCurrentIndex(index);
     setShowBack(false);
+    setDeleteError("");
   }
 
   function goBack() {
@@ -185,19 +221,16 @@ function DeckViewer({ deckId }) {
     setRatingError("");
 
     try {
-      const response = await fetch(
-        `${API_BASE}/decks/${deckId}/ratings`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            userId,
-            difficulty: value,
-          }),
-        }
-      );
+      const response = await fetch(`${API_BASE}/decks/${deckId}/ratings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId,
+          difficulty: value,
+        }),
+      });
 
       const data = await response.json();
 
@@ -219,6 +252,13 @@ function DeckViewer({ deckId }) {
   async function handleAddCard(event) {
     event.preventDefault();
 
+    const userId = getUserId();
+
+    if (!userId) {
+      setCardError("Please log in before adding a flashcard.");
+      return;
+    }
+
     if (!front.trim() || !back.trim()) {
       setCardError("Please enter both sides of the flashcard.");
       return;
@@ -236,6 +276,7 @@ function DeckViewer({ deckId }) {
         body: JSON.stringify({
           front: front.trim(),
           back: back.trim(),
+          userId,
         }),
       });
 
@@ -245,13 +286,16 @@ function DeckViewer({ deckId }) {
         throw new Error(data.error || "Unable to create flashcard.");
       }
 
-      setCards((previousCards) => [...previousCards, data.card]);
-      setCurrentIndex(cards.length);
+      const newCard = data.card;
+      const updatedCards = [...cards, newCard];
+
+      setCards(updatedCards);
+      setCurrentIndex(updatedCards.length - 1);
       setShowBack(false);
 
       setDeck(data.deck || {
         ...deck,
-        numCards: cards.length + 1,
+        numCards: updatedCards.length,
       });
 
       setFront("");
@@ -262,6 +306,72 @@ function DeckViewer({ deckId }) {
       setCardError(err.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDeleteCard(card) {
+    if (!card || !canDeleteCard(card) || deletingCardId) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this flashcard?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const userId = getUserId();
+
+    setDeletingCardId(card._id);
+    setDeleteError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/decks/${deckId}/cards/${card._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ userId }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to delete flashcard.");
+      }
+
+      const deletedIndex = cards.findIndex(
+        (item) => item._id === card._id
+      );
+
+      const updatedCards = cards.filter(
+        (item) => item._id !== card._id
+      );
+
+      setCards(updatedCards);
+
+      if (updatedCards.length === 0) {
+        setCurrentIndex(0);
+      } else if (deletedIndex < currentIndex) {
+        setCurrentIndex((previous) => previous - 1);
+      } else if (deletedIndex === currentIndex) {
+        setCurrentIndex(Math.min(currentIndex, updatedCards.length - 1));
+      }
+
+      setShowBack(false);
+      setDeck(data.deck || {
+        ...deck,
+        numCards: updatedCards.length,
+      });
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setDeletingCardId(null);
     }
   }
 
@@ -347,9 +457,7 @@ function DeckViewer({ deckId }) {
                       <button
                         type="button"
                         key={value}
-                        className={
-                          difficulty === value ? "selected" : ""
-                        }
+                        className={difficulty === value ? "selected" : ""}
                         disabled={savingRating}
                         onClick={() => handleDifficultyRating(value)}
                       >
@@ -410,17 +518,44 @@ function DeckViewer({ deckId }) {
                 </span>
               </button>
 
+              <div className="study-card-meta">
+                <span className="study-card-creator">
+                  {getCreatorName(currentCard)
+                    ? `Created by ${getCreatorName(currentCard)}`
+                    : "Creator unknown"}
+                </span>
+
+                {canDeleteCard(currentCard) && (
+                  <button
+                    type="button"
+                    className="study-card-delete"
+                    onClick={() => handleDeleteCard(currentCard)}
+                    disabled={!!deletingCardId}
+                  >
+                    Delete card
+                  </button>
+                )}
+              </div>
+
+              {deleteError && (
+                <p className="add-card-error study-card-delete-error">
+                  {deleteError}
+                </p>
+              )}
+
               <div className="deck-card-controls">
                 <button
                   onClick={() => selectCard(currentIndex - 1)}
-                  disabled={currentIndex === 0}
+                  disabled={currentIndex === 0 || !!deletingCardId}
                 >
                   Previous
                 </button>
 
                 <button
                   onClick={() => selectCard(currentIndex + 1)}
-                  disabled={currentIndex === cards.length - 1}
+                  disabled={
+                    currentIndex === cards.length - 1 || !!deletingCardId
+                  }
                 >
                   Next
                 </button>
@@ -496,18 +631,56 @@ function DeckViewer({ deckId }) {
 
           <div className="deck-sidebar-list">
             {filteredCards.map(({ card, index }) => (
-              <button
-                type="button"
+              <div
                 key={card._id}
                 className={`deck-sidebar-card ${
                   currentIndex === index ? "selected" : ""
                 }`}
                 onClick={() => selectCard(index)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    selectCard(index);
+                  }
+                }}
               >
                 <span>Card {index + 1}</span>
                 <strong>{card.front || "Empty card"}</strong>
                 <small>{card.back || "No answer"}</small>
-              </button>
+
+                <div className="deck-sidebar-card-icons">
+                  {isCardCreator(card) && (
+                    <span
+                      className="creator-icon"
+                      title="You created this card"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m14 6 4 4M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z" />
+                      </svg>
+                    </span>
+                  )}
+
+                  {canDeleteCard(card) && (
+                    <button
+                      type="button"
+                      className="delete-icon"
+                      title="Delete card"
+                      aria-label={`Delete card ${index + 1}`}
+                      disabled={!!deletingCardId}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleDeleteCard(card);
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18M8 6V4h8v2m-11 0 1 14h12l1-14M10 10v7m4-7v7" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              </div>
             ))}
 
             {filteredCards.length === 0 && (

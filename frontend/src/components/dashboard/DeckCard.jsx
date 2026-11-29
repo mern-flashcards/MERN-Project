@@ -1,3 +1,4 @@
+
 import "./DeckCard.css";
 
 function DeckCard({ deck, onClick }) {
@@ -35,7 +36,7 @@ function DeckCard({ deck, onClick }) {
         className="deck-card-difficulty"
         style={{ color: difficultyColor }}
       >
-        {averageDifficulty !== null
+        Average Difficulty: {averageDifficulty !== null
           ? `${averageDifficulty.toFixed(1)} / 5`
           : "— / 5"}
       </span>

@@ -1,3 +1,4 @@
+
 .deck-page {
   min-height: 100vh;
   padding: 30px 5%;
@@ -114,7 +115,6 @@
 }
 
 .difficulty-options button:hover,
-
 .difficulty-options button.selected {
   border-color: #b9b2f5;
   background: #f0edff;
@@ -202,6 +202,46 @@
 .study-flashcard-hint {
   color: #9996aa;
   font-size: 12px;
+}
+
+.study-card-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.study-card-creator {
+  color: #77758a;
+  font-size: 12px;
+  text-align: left;
+}
+
+.study-card-delete {
+  padding: 5px 9px;
+  border: 1px solid #e8caca;
+  border-radius: 6px;
+  background: white;
+  color: #c0392b;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.study-card-delete:hover {
+  background: #fff1f0;
+}
+
+.study-card-delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.study-card-delete-error {
+  width: 100%;
+  margin-top: 7px;
+  text-align: left;
 }
 
 .deck-card-controls {
@@ -386,11 +426,12 @@
 }
 
 .deck-sidebar-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 7px;
-  padding: 13px;
+  padding: 13px 48px 13px 13px;
   border: 1px solid #e5e5ed;
   border-radius: 8px;
   background: white;
@@ -425,6 +466,47 @@
   overflow-wrap: anywhere;
 }
 
+.deck-sidebar-card-icons {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.deck-sidebar-card-icons button {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.deck-sidebar-card-icons .creator-icon {
+  color: #5b4bdb;
+  cursor: default;
+}
+
+.deck-sidebar-card-icons .delete-icon {
+  color: #c0392b;
+}
+
+.deck-sidebar-card-icons .delete-icon:hover {
+  background: #fff1f0;
+}
+
+.deck-sidebar-card-icons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .deck-sidebar-empty {
   padding: 15px 5px;
   color: #77758a;
@@ -442,6 +524,7 @@
   .deck-page-content {
     grid-template-columns: 1fr;
   }
+
   .deck-card-sidebar {
     max-height: 500px;
   }
@@ -451,24 +534,26 @@
   .deck-page {
     padding: 20px 15px;
   }
+
   .deck-page-header {
     flex-wrap: wrap;
     gap: 12px;
   }
+
   .deck-header-right {
     width: 100%;
     margin-left: 0;
     justify-content: flex-end;
   }
+
   .deck-header-right .deck-rating {
     max-width: 430px;
   }
+
   .study-flashcard-text {
     font-size: 16px;
   }
 }
-
-\* Deck difficulty rating \*
 
 .deck-rating {
   margin-top: 0;
@@ -510,11 +595,6 @@
 
 .deck-rating-score.score-5 strong {
   color: #dc4d4d;
-}
-
-.deck-rating-score strong {
-  font-size: 27px;
-  color: #29243d;
 }
 
 .deck-rating-score span {
@@ -627,7 +707,6 @@
 }
 
 .deck-rating-options button:hover,
-
 .deck-rating-options button.selected {
   background: #f8f7fc;
   border-color: #b8a9ed;
@@ -666,4 +745,61 @@
   align-self: flex-start;
   flex-shrink: 0;
   margin-top: 0;
+}
+
+
+.deck-sidebar-card {
+  position: relative;
+  padding-right: 48px;
+}
+
+.deck-sidebar-card-icons {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.deck-sidebar-card-icons svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deck-sidebar-card-icons .creator-icon {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5b4bdb;
+}
+
+.deck-sidebar-card-icons .delete-icon {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #c0392b;
+  cursor: pointer;
+}
+
+.deck-sidebar-card-icons .delete-icon:hover {
+  background: #fff1f0;
+}
+
+.deck-sidebar-card-icons .delete-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

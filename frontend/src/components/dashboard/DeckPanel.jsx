@@ -3,6 +3,25 @@ import { useEffect, useState } from "react";
 import DeckCard from "./DeckCard";
 import "./DeckPanel.css";
 
+function getAverageDifficulty(deck) {
+  if (typeof deck.ratingStats?.averageDifficulty === "number") {
+    return deck.ratingStats.averageDifficulty;
+  }
+
+  if (typeof deck.averageDifficulty === "number") {
+    return deck.averageDifficulty;
+  }
+
+  const ratings = Array.isArray(deck.ratings) ? deck.ratings : [];
+  const difficulties = ratings
+    .map((rating) => Number(rating.difficulty))
+    .filter(Number.isFinite);
+
+  if (difficulties.length === 0) return null;
+
+  return difficulties.reduce((sum, value) => sum + value, 0) / difficulties.length;
+}
+
 function DeckPanel({
   selectedClass,
   decks = [],
@@ -10,6 +29,7 @@ function DeckPanel({
   onAddDeck,
 }) {
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("original");
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [deckName, setDeckName] = useState("");
   const [description, setDescription] = useState("");
@@ -18,12 +38,37 @@ function DeckPanel({
 
   useEffect(() => {
     setSearch("");
+    setSortBy("original");
     setShowCreateForm(false);
   }, [selectedClass?._id]);
 
-  const filteredDecks = decks.filter((deck) =>
-    (deck.deckName || "").toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredDecks = decks
+    .filter((deck) =>
+      (deck.deckName || "").toLowerCase().includes(search.toLowerCase())
+    )
+    .map((deck, index) => ({
+      deck,
+      index,
+      difficulty: getAverageDifficulty(deck),
+    }));
+
+  if (sortBy === "alphabetical") {
+    filteredDecks.sort((a, b) =>
+      (a.deck.deckName || "").localeCompare(b.deck.deckName || "")
+    );
+  } else if (sortBy === "difficulty-low") {
+    filteredDecks.sort((a, b) => {
+      if (a.difficulty === null) return 1;
+      if (b.difficulty === null) return -1;
+      return a.difficulty - b.difficulty || a.index - b.index;
+    });
+  } else if (sortBy === "difficulty-high") {
+    filteredDecks.sort((a, b) => {
+      if (a.difficulty === null) return 1;
+      if (b.difficulty === null) return -1;
+      return b.difficulty - a.difficulty || a.index - b.index;
+    });
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -73,13 +118,26 @@ function DeckPanel({
 
       {selectedClass && (
         <>
-          <input
-            className="panel-search"
-            type="search"
-            placeholder="Search decks..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+          <div className="deck-controls">
+            <input
+              className="panel-search"
+              type="search"
+              placeholder="Search decks..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+
+            <select
+              className="deck-sort"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+            >
+              <option value="original">Original Order</option>
+              <option value="alphabetical">Alphabetical (A–Z)</option>
+              <option value="difficulty-low">Difficulty (Low–High)</option>
+              <option value="difficulty-high">Difficulty (High–Low)</option>
+            </select>
+          </div>
 
           <button
             type="button"
@@ -140,7 +198,7 @@ function DeckPanel({
         </p>
       ) : (
         <div className="deck-list">
-          {filteredDecks.map((deck) => (
+          {filteredDecks.map(({ deck }) => (
             <DeckCard
               key={deck._id}
               deck={deck}

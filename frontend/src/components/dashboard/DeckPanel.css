@@ -87,3 +87,38 @@
   color: #c0392b;
   font-size: 12px;
 }
+
+.deck-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.deck-controls .panel-search {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.deck-sort {
+  padding: 10px;
+  border: 1px solid #dedee8;
+  border-radius: 7px;
+  background: white;
+  color: #444;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (max-width: 550px) {
+  .deck-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .deck-sort {
+    width: 100%;
+  }
+}
