@@ -123,15 +123,24 @@ router.get('/user/:userId', (req, res) => __awaiter(void 0, void 0, void 0, func
 router.post('/:deckId/cards', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { deckId } = req.params;
-        const { front, back } = req.body;
+        const { front, back, userId } = req.body;
         if (!mongoose_1.default.Types.ObjectId.isValid(deckId)) {
             res.status(400).json({ error: 'Invalid deck ID' });
+            return;
+        }
+        if (!mongoose_1.default.Types.ObjectId.isValid(userId)) {
+            res.status(400).json({ error: 'Valid user ID is required' });
             return;
         }
         if (!(front === null || front === void 0 ? void 0 : front.trim()) || !(back === null || back === void 0 ? void 0 : back.trim())) {
             res.status(400).json({
                 error: 'Both the front and back of the card are required'
             });
+            return;
+        }
+        const user = yield User_1.default.findById(userId);
+        if (!user) {
+            res.status(404).json({ error: 'User not found' });
             return;
         }
         const deck = yield Deck_1.default.findById(deckId);
@@ -144,8 +153,10 @@ router.post('/:deckId/cards', (req, res) => __awaiter(void 0, void 0, void 0, fu
             front: front.trim(),
             back: back.trim(),
             deckId,
-            index: cardCount
+            index: cardCount,
+            createdBy: user._id
         });
+        yield card.populate('createdBy', 'firstName lastName login');
         const updatedDeck = yield Deck_1.default.findByIdAndUpdate(deckId, { $inc: { numCards: 1 } }, { new: true });
         res.status(201).json({
             message: 'Flashcard created successfully',
@@ -156,6 +167,53 @@ router.post('/:deckId/cards', (req, res) => __awaiter(void 0, void 0, void 0, fu
     catch (error) {
         console.error('Error creating flashcard:', error);
         res.status(500).json({ error: 'Unable to create flashcard' });
+    }
+}));
+// Delete a flashcard if the requester created it or owns the deck.
+router.delete('/:deckId/cards/:cardId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    try {
+        const { deckId, cardId } = req.params;
+        const { userId } = req.body;
+        if (!mongoose_1.default.Types.ObjectId.isValid(deckId) ||
+            !mongoose_1.default.Types.ObjectId.isValid(cardId) ||
+            !mongoose_1.default.Types.ObjectId.isValid(userId)) {
+            res.status(400).json({ error: 'Invalid deck, card, or user ID' });
+            return;
+        }
+        const deck = yield Deck_1.default.findById(deckId);
+        if (!deck) {
+            res.status(404).json({ error: 'Deck not found' });
+            return;
+        }
+        const card = yield Card_1.default.findOne({ _id: cardId, deckId });
+        if (!card) {
+            res.status(404).json({ error: 'Card not found' });
+            return;
+        }
+        const isDeckOwner = deck.userId.toString() === userId;
+        const isCardCreator = ((_a = card.createdBy) === null || _a === void 0 ? void 0 : _a.toString()) === userId;
+        if (!isDeckOwner && !isCardCreator) {
+            res.status(403).json({
+                error: 'Only the card creator or deck owner can delete this card'
+            });
+            return;
+        }
+        yield Card_1.default.findByIdAndDelete(cardId);
+        const remainingCards = yield Card_1.default.find({ deckId }).sort({ index: 1 });
+        yield Promise.all(remainingCards.map((remainingCard, index) => {
+            remainingCard.index = index;
+            return remainingCard.save();
+        }));
+        const updatedDeck = yield Deck_1.default.findByIdAndUpdate(deckId, { numCards: remainingCards.length }, { new: true });
+        res.status(200).json({
+            message: 'Flashcard deleted successfully',
+            deck: updatedDeck
+        });
+    }
+    catch (error) {
+        console.error('Error deleting flashcard:', error);
+        res.status(500).json({ error: 'Unable to delete flashcard' });
     }
 }));
 // Submit or update a user's difficulty rating.
@@ -225,7 +283,9 @@ router.get('/:deckId', (req, res) => __awaiter(void 0, void 0, void 0, function*
             res.status(404).json({ error: 'Deck not found' });
             return;
         }
-        const cards = yield Card_1.default.find({ deckId }).sort({ index: 1 });
+        const cards = yield Card_1.default.find({ deckId })
+            .populate('createdBy', 'firstName lastName login')
+            .sort({ index: 1 });
         res.status(200).json({
             deck,
             cards,

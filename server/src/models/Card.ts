@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const cardSchema = new mongoose.Schema(
@@ -20,6 +21,11 @@ const cardSchema = new mongoose.Schema(
       type: String,
       required: [true, 'deckId is required'],
       trim: true
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
     }
   },
   {

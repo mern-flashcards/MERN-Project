@@ -1,3 +1,4 @@
+
 import { Router, Request, Response } from 'express';
 import mongoose from 'mongoose';
 
@@ -143,10 +144,15 @@ router.get('/user/:userId', async (req: Request, res: Response): Promise<void> =
 router.post('/:deckId/cards', async (req: Request, res: Response): Promise<void> => {
   try {
     const { deckId } = req.params;
-    const { front, back } = req.body;
+    const { front, back, userId } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(deckId)) {
       res.status(400).json({ error: 'Invalid deck ID' });
+      return;
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      res.status(400).json({ error: 'Valid user ID is required' });
       return;
     }
 
@@ -154,6 +160,13 @@ router.post('/:deckId/cards', async (req: Request, res: Response): Promise<void>
       res.status(400).json({
         error: 'Both the front and back of the card are required'
       });
+      return;
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
       return;
     }
 
@@ -170,8 +183,11 @@ router.post('/:deckId/cards', async (req: Request, res: Response): Promise<void>
       front: front.trim(),
       back: back.trim(),
       deckId,
-      index: cardCount
+      index: cardCount,
+      createdBy: user._id
     });
+
+    await card.populate('createdBy', 'firstName lastName login');
 
     const updatedDeck = await Deck.findByIdAndUpdate(
       deckId,
@@ -187,6 +203,72 @@ router.post('/:deckId/cards', async (req: Request, res: Response): Promise<void>
   } catch (error) {
     console.error('Error creating flashcard:', error);
     res.status(500).json({ error: 'Unable to create flashcard' });
+  }
+});
+
+// Delete a flashcard if the requester created it or owns the deck.
+router.delete('/:deckId/cards/:cardId', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { deckId, cardId } = req.params;
+    const { userId } = req.body;
+
+    if (
+      !mongoose.Types.ObjectId.isValid(deckId) ||
+      !mongoose.Types.ObjectId.isValid(cardId) ||
+      !mongoose.Types.ObjectId.isValid(userId)
+    ) {
+      res.status(400).json({ error: 'Invalid deck, card, or user ID' });
+      return;
+    }
+
+    const deck = await Deck.findById(deckId);
+
+    if (!deck) {
+      res.status(404).json({ error: 'Deck not found' });
+      return;
+    }
+
+    const card = await Card.findOne({ _id: cardId, deckId });
+
+    if (!card) {
+      res.status(404).json({ error: 'Card not found' });
+      return;
+    }
+
+    const isDeckOwner = deck.userId.toString() === userId;
+    const isCardCreator = card.createdBy?.toString() === userId;
+
+    if (!isDeckOwner && !isCardCreator) {
+      res.status(403).json({
+        error: 'Only the card creator or deck owner can delete this card'
+      });
+      return;
+    }
+
+    await Card.findByIdAndDelete(cardId);
+
+    const remainingCards = await Card.find({ deckId }).sort({ index: 1 });
+
+    await Promise.all(
+      remainingCards.map((remainingCard, index) => {
+        remainingCard.index = index;
+        return remainingCard.save();
+      })
+    );
+
+    const updatedDeck = await Deck.findByIdAndUpdate(
+      deckId,
+      { numCards: remainingCards.length },
+      { new: true }
+    );
+
+    res.status(200).json({
+      message: 'Flashcard deleted successfully',
+      deck: updatedDeck
+    });
+  } catch (error) {
+    console.error('Error deleting flashcard:', error);
+    res.status(500).json({ error: 'Unable to delete flashcard' });
   }
 });
 
@@ -277,7 +359,9 @@ router.get('/:deckId', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const cards = await Card.find({ deckId }).sort({ index: 1 });
+    const cards = await Card.find({ deckId })
+      .populate('createdBy', 'firstName lastName login')
+      .sort({ index: 1 });
 
     res.status(200).json({
       deck,

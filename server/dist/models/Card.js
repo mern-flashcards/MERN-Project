@@ -23,6 +23,11 @@ const cardSchema = new mongoose_1.default.Schema({
         type: String,
         required: [true, 'deckId is required'],
         trim: true
+    },
+    createdBy: {
+        type: mongoose_1.default.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null
     }
 }, {
     collection: 'cards',
