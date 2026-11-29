@@ -4,6 +4,20 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importDefault(require("mongoose"));
+const helpfulnessVoteSchema = new mongoose_1.default.Schema({
+    userId: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    vote: {
+        type: String,
+        required: true,
+        enum: ['up', 'down']
+    }
+}, {
+    _id: false
+});
 const cardSchema = new mongoose_1.default.Schema({
     front: {
         type: String,
@@ -28,6 +42,10 @@ const cardSchema = new mongoose_1.default.Schema({
         type: mongoose_1.default.Schema.Types.ObjectId,
         ref: 'User',
         default: null
+    },
+    helpfulnessVotes: {
+        type: [helpfulnessVoteSchema],
+        default: []
     }
 }, {
     collection: 'cards',

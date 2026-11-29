@@ -34,6 +34,23 @@ function getRatingStats(deck, userId) {
         userDifficulty: userRating
     };
 }
+function getHelpfulnessStats(card, userId) {
+    var _a;
+    const votes = card.helpfulnessVotes || [];
+    const upvotes = votes.filter((vote) => vote.vote === 'up').length;
+    const downvotes = votes.filter((vote) => vote.vote === 'down').length;
+    const totalVotes = upvotes + downvotes;
+    const userVote = userId
+        ? ((_a = votes.find((vote) => vote.userId === userId)) === null || _a === void 0 ? void 0 : _a.vote) || null
+        : null;
+    return {
+        upvotes,
+        downvotes,
+        totalVotes,
+        helpfulnessPercentage: totalVotes > 0 ? Math.round((upvotes / totalVotes) * 100) : null,
+        userVote
+    };
+}
 // Create a deck.
 router.post('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -216,6 +233,56 @@ router.delete('/:deckId/cards/:cardId', (req, res) => __awaiter(void 0, void 0, 
         res.status(500).json({ error: 'Unable to delete flashcard' });
     }
 }));
+// Submit, change, or remove a card helpfulness vote.
+router.post('/:deckId/cards/:cardId/helpfulness', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { deckId, cardId } = req.params;
+        const { userId, vote } = req.body;
+        if (!mongoose_1.default.Types.ObjectId.isValid(deckId) ||
+            !mongoose_1.default.Types.ObjectId.isValid(cardId) ||
+            !mongoose_1.default.Types.ObjectId.isValid(userId)) {
+            res.status(400).json({ error: 'Invalid deck, card, or user ID' });
+            return;
+        }
+        if (vote !== 'up' && vote !== 'down') {
+            res.status(400).json({
+                error: 'Vote must be either up or down'
+            });
+            return;
+        }
+        const user = yield User_1.default.findById(userId);
+        if (!user) {
+            res.status(404).json({ error: 'User not found' });
+            return;
+        }
+        const card = yield Card_1.default.findOne({ _id: cardId, deckId });
+        if (!card) {
+            res.status(404).json({ error: 'Card not found' });
+            return;
+        }
+        const existingVote = card.helpfulnessVotes.find((item) => item.userId === userId);
+        if (existingVote) {
+            if (existingVote.vote === vote) {
+                card.helpfulnessVotes = card.helpfulnessVotes.filter((item) => item.userId !== userId);
+            }
+            else {
+                existingVote.vote = vote;
+            }
+        }
+        else {
+            card.helpfulnessVotes.push({ userId, vote });
+        }
+        yield card.save();
+        res.status(200).json({
+            message: 'Helpfulness vote saved successfully',
+            helpfulnessStats: getHelpfulnessStats(card, userId)
+        });
+    }
+    catch (error) {
+        console.error('Error saving helpfulness vote:', error);
+        res.status(500).json({ error: 'Unable to save helpfulness vote' });
+    }
+}));
 // Submit or update a user's difficulty rating.
 router.post('/:deckId/ratings', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -286,9 +353,10 @@ router.get('/:deckId', (req, res) => __awaiter(void 0, void 0, void 0, function*
         const cards = yield Card_1.default.find({ deckId })
             .populate('createdBy', 'firstName lastName login')
             .sort({ index: 1 });
+        const cardsWithStats = cards.map((card) => (Object.assign(Object.assign({}, card.toObject()), { helpfulnessStats: getHelpfulnessStats(card, userId) })));
         res.status(200).json({
             deck,
-            cards,
+            cards: cardsWithStats,
             ratingStats: getRatingStats(deck, userId)
         });
     }

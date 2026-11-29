@@ -1,5 +1,22 @@
-
 import mongoose from 'mongoose';
+
+const helpfulnessVoteSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    vote: {
+      type: String,
+      required: true,
+      enum: ['up', 'down']
+    }
+  },
+  {
+    _id: false
+  }
+);
 
 const cardSchema = new mongoose.Schema(
   {
@@ -26,6 +43,10 @@ const cardSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       default: null
+    },
+    helpfulnessVotes: {
+      type: [helpfulnessVoteSchema],
+      default: []
     }
   },
   {

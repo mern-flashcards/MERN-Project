@@ -31,6 +31,27 @@ function getRatingStats(deck: any, userId?: string) {
   };
 }
 
+function getHelpfulnessStats(card: any, userId?: string) {
+  const votes = card.helpfulnessVotes || [];
+
+  const upvotes = votes.filter((vote: any) => vote.vote === 'up').length;
+  const downvotes = votes.filter((vote: any) => vote.vote === 'down').length;
+  const totalVotes = upvotes + downvotes;
+
+  const userVote = userId
+    ? votes.find((vote: any) => vote.userId === userId)?.vote || null
+    : null;
+
+  return {
+    upvotes,
+    downvotes,
+    totalVotes,
+    helpfulnessPercentage:
+      totalVotes > 0 ? Math.round((upvotes / totalVotes) * 100) : null,
+    userVote
+  };
+}
+
 // Create a deck.
 router.post('/', async (req: Request, res: Response): Promise<void> => {
   try {
@@ -272,6 +293,70 @@ router.delete('/:deckId/cards/:cardId', async (req: Request, res: Response): Pro
   }
 });
 
+// Submit, change, or remove a card helpfulness vote.
+router.post('/:deckId/cards/:cardId/helpfulness', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { deckId, cardId } = req.params;
+    const { userId, vote } = req.body;
+
+    if (
+      !mongoose.Types.ObjectId.isValid(deckId) ||
+      !mongoose.Types.ObjectId.isValid(cardId) ||
+      !mongoose.Types.ObjectId.isValid(userId)
+    ) {
+      res.status(400).json({ error: 'Invalid deck, card, or user ID' });
+      return;
+    }
+
+    if (vote !== 'up' && vote !== 'down') {
+      res.status(400).json({
+        error: 'Vote must be either up or down'
+      });
+      return;
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    const card = await Card.findOne({ _id: cardId, deckId });
+
+    if (!card) {
+      res.status(404).json({ error: 'Card not found' });
+      return;
+    }
+
+    const existingVote = card.helpfulnessVotes.find(
+      (item: any) => item.userId === userId
+    );
+
+    if (existingVote) {
+      if (existingVote.vote === vote) {
+        card.helpfulnessVotes = card.helpfulnessVotes.filter(
+          (item: any) => item.userId !== userId
+        ) as any;
+      } else {
+        existingVote.vote = vote;
+      }
+    } else {
+      card.helpfulnessVotes.push({ userId, vote });
+    }
+
+    await card.save();
+
+    res.status(200).json({
+      message: 'Helpfulness vote saved successfully',
+      helpfulnessStats: getHelpfulnessStats(card, userId)
+    });
+  } catch (error) {
+    console.error('Error saving helpfulness vote:', error);
+    res.status(500).json({ error: 'Unable to save helpfulness vote' });
+  }
+});
+
 // Submit or update a user's difficulty rating.
 router.post('/:deckId/ratings', async (req: Request, res: Response): Promise<void> => {
   try {
@@ -363,9 +448,14 @@ router.get('/:deckId', async (req: Request, res: Response): Promise<void> => {
       .populate('createdBy', 'firstName lastName login')
       .sort({ index: 1 });
 
+    const cardsWithStats = cards.map((card: any) => ({
+      ...card.toObject(),
+      helpfulnessStats: getHelpfulnessStats(card, userId)
+    }));
+
     res.status(200).json({
       deck,
-      cards,
+      cards: cardsWithStats,
       ratingStats: getRatingStats(deck, userId)
     });
   } catch (error) {
