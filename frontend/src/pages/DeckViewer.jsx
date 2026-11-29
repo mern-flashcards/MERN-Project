@@ -40,7 +40,7 @@ function DeckViewer({ deckId }) {
 
   function getUserId() {
     try {
-      const user = JSON.parse(localStorage.getItem("user"));
+      const user = JSON.parse(sessionStorage.getItem("user") || "null");
       return user?._id || user?.id || user?.userId || null;
     } catch {
       return null;
