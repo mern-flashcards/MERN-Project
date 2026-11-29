@@ -10,6 +10,7 @@ function DeckViewer({ deckId }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showBack, setShowBack] = useState(false);
   const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState("default");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -29,6 +30,9 @@ function DeckViewer({ deckId }) {
   const [ratingCount, setRatingCount] = useState(0);
   const [savingRating, setSavingRating] = useState(false);
   const [ratingError, setRatingError] = useState("");
+
+  const [savingHelpfulness, setSavingHelpfulness] = useState(false);
+  const [helpfulnessError, setHelpfulnessError] = useState("");
 
   const difficultyLabels = [
     "Very Easy",
@@ -85,6 +89,45 @@ function DeckViewer({ deckId }) {
       deckOwnerId?.toString() === userId.toString() ||
       isCardCreator(card)
     );
+  }
+
+  function getHelpfulnessPercentage(card) {
+    const stats = card.helpfulnessStats || {};
+    const percentage = Number(stats.helpfulnessPercentage);
+
+    if (stats.helpfulnessPercentage != null && Number.isFinite(percentage)) {
+      return percentage;
+    }
+
+    const upvotes = stats.upvotes || 0;
+    const downvotes = stats.downvotes || 0;
+    const totalVotes = upvotes + downvotes;
+
+    return totalVotes > 0
+      ? (upvotes / totalVotes) * 100
+      : null;
+  }
+
+  function getHelpfulnessColor(percentage) {
+    if (percentage === null) {
+      return "#858597";
+    }
+
+    const red = [220, 75, 75];
+    const yellow = [225, 180, 65];
+    const green = [40, 155, 100];
+
+    const start = percentage <= 50 ? red : yellow;
+    const end = percentage <= 50 ? yellow : green;
+    const amount = percentage <= 50
+      ? percentage / 50
+      : (percentage - 50) / 50;
+
+    const rgb = start.map((value, index) =>
+      Math.round(value + (end[index] - value) * amount)
+    );
+
+    return `rgb(${rgb.join(", ")})`;
   }
 
   useEffect(() => {
@@ -197,12 +240,34 @@ function DeckViewer({ deckId }) {
         (card.front || "").toLowerCase().includes(query) ||
         (card.back || "").toLowerCase().includes(query)
       );
+    })
+    .sort((a, b) => {
+      if (sortOrder === "default") {
+        return a.index - b.index;
+      }
+
+      const aPercentage = getHelpfulnessPercentage(a.card);
+      const bPercentage = getHelpfulnessPercentage(b.card);
+
+      if (aPercentage === null && bPercentage === null) {
+        return a.index - b.index;
+      }
+
+      if (aPercentage === null) return 1;
+      if (bPercentage === null) return -1;
+
+      const difference = sortOrder === "most"
+        ? bPercentage - aPercentage
+        : aPercentage - bPercentage;
+
+      return difference || a.index - b.index;
     });
 
   function selectCard(index) {
     setCurrentIndex(index);
     setShowBack(false);
     setDeleteError("");
+    setHelpfulnessError("");
   }
 
   function goBack() {
@@ -246,6 +311,53 @@ function DeckViewer({ deckId }) {
       setRatingError(err.message);
     } finally {
       setSavingRating(false);
+    }
+  }
+
+  async function handleHelpfulnessVote(vote) {
+    const userId = getUserId();
+
+    if (!userId) {
+      setHelpfulnessError("Please log in before voting.");
+      return;
+    }
+
+    if (!currentCard || savingHelpfulness) {
+      return;
+    }
+
+    setSavingHelpfulness(true);
+    setHelpfulnessError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/decks/${deckId}/cards/${currentCard._id}/helpfulness`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ userId, vote }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to save vote.");
+      }
+
+      setCards((previous) =>
+        previous.map((card) =>
+          card._id === currentCard._id
+            ? { ...card, helpfulnessStats: data.helpfulnessStats }
+            : card
+        )
+      );
+    } catch (err) {
+      setHelpfulnessError(err.message);
+    } finally {
+      setSavingHelpfulness(false);
     }
   }
 
@@ -388,6 +500,12 @@ function DeckViewer({ deckId }) {
     );
   }
 
+  const helpfulnessStats = currentCard?.helpfulnessStats || {};
+  const upvotes = helpfulnessStats.upvotes || 0;
+  const downvotes = helpfulnessStats.downvotes || 0;
+  const helpfulnessPercentage = helpfulnessStats.helpfulnessPercentage;
+  const userVote = helpfulnessStats.userVote || null;
+
   return (
     <main className="deck-page">
       <header className="deck-page-header">
@@ -499,6 +617,24 @@ function DeckViewer({ deckId }) {
                 Card {currentIndex + 1} of {cards.length}
               </p>
 
+              <div className="deck-card-controls">
+                <button
+                  onClick={() => selectCard(currentIndex - 1)}
+                  disabled={currentIndex === 0 || !!deletingCardId}
+                >
+                  Previous
+                </button>
+
+                <button
+                  onClick={() => selectCard(currentIndex + 1)}
+                  disabled={
+                    currentIndex === cards.length - 1 || !!deletingCardId
+                  }
+                >
+                  Next
+                </button>
+              </div>
+
               <button
                 className={`study-flashcard ${showBack ? "flipped" : ""}`}
                 onClick={() => setShowBack((previous) => !previous)}
@@ -537,29 +673,61 @@ function DeckViewer({ deckId }) {
                 )}
               </div>
 
+              <div className="study-card-helpfulness">
+                <span className="helpfulness-label">Was this card helpful?</span>
+
+                <div className="helpfulness-actions">
+                  <button
+                    type="button"
+                    className={`helpfulness-button helpfulness-up ${
+                      userVote === "up" ? "selected" : ""
+                    }`}
+                    onClick={() => handleHelpfulnessVote("up")}
+                    disabled={savingHelpfulness}
+                    aria-label="Mark this card helpful"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 1 3 3l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7" />
+                    </svg>
+                    <span>{upvotes}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`helpfulness-button helpfulness-down ${
+                      userVote === "down" ? "selected" : ""
+                    }`}
+                    onClick={() => handleHelpfulnessVote("down")}
+                    disabled={savingHelpfulness}
+                    aria-label="Mark this card not helpful"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c2 0 3-1 3-3l-1-5h5a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7" />
+                    </svg>
+                    <span>{downvotes}</span>
+                  </button>
+
+                  <span className="helpfulness-percentage">
+                    {helpfulnessPercentage == null
+                      ? "No votes yet"
+                      : `${helpfulnessPercentage}% helpful`}
+                  </span>
+                </div>
+
+                {savingHelpfulness && (
+                  <span className="helpfulness-status">Saving vote...</span>
+                )}
+
+                {helpfulnessError && (
+                  <p className="add-card-error">{helpfulnessError}</p>
+                )}
+              </div>
+
               {deleteError && (
                 <p className="add-card-error study-card-delete-error">
                   {deleteError}
                 </p>
               )}
-
-              <div className="deck-card-controls">
-                <button
-                  onClick={() => selectCard(currentIndex - 1)}
-                  disabled={currentIndex === 0 || !!deletingCardId}
-                >
-                  Previous
-                </button>
-
-                <button
-                  onClick={() => selectCard(currentIndex + 1)}
-                  disabled={
-                    currentIndex === cards.length - 1 || !!deletingCardId
-                  }
-                >
-                  Next
-                </button>
-              </div>
             </>
           ) : (
             <div className="deck-empty-study">
@@ -629,59 +797,91 @@ function DeckViewer({ deckId }) {
             onChange={(event) => setSearch(event.target.value)}
           />
 
+          <select
+            className="deck-card-sort"
+            value={sortOrder}
+            onChange={(event) => setSortOrder(event.target.value)}
+            aria-label="Sort flashcards"
+          >
+            <option value="default">Default order</option>
+            <option value="most">Most helpful</option>
+            <option value="least">Least helpful</option>
+          </select>
+
           <div className="deck-sidebar-list">
-            {filteredCards.map(({ card, index }) => (
-              <div
-                key={card._id}
-                className={`deck-sidebar-card ${
-                  currentIndex === index ? "selected" : ""
-                }`}
-                onClick={() => selectCard(index)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    selectCard(index);
-                  }
-                }}
-              >
-                <span>Card {index + 1}</span>
-                <strong>{card.front || "Empty card"}</strong>
-                <small>{card.back || "No answer"}</small>
+            {filteredCards.map(({ card, index }) => {
+              const percentage = getHelpfulnessPercentage(card);
 
-                <div className="deck-sidebar-card-icons">
-                  {isCardCreator(card) && (
-                    <span
-                      className="creator-icon"
-                      title="You created this card"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m14 6 4 4M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z" />
-                      </svg>
-                    </span>
-                  )}
+              return (
+                <div
+                  key={card._id}
+                  className={`deck-sidebar-card ${
+                    currentIndex === index ? "selected" : ""
+                  }`}
+                  onClick={() => selectCard(index)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      selectCard(index);
+                    }
+                  }}
+                >
+                  <span>Card {index + 1}</span>
 
-                  {canDeleteCard(card) && (
-                    <button
-                      type="button"
-                      className="delete-icon"
-                      title="Delete card"
-                      aria-label={`Delete card ${index + 1}`}
-                      disabled={!!deletingCardId}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        handleDeleteCard(card);
-                      }}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 6h18M8 6V4h8v2m-11 0 1 14h12l1-14M10 10v7m4-7v7" />
-                      </svg>
-                    </button>
-                  )}
+                  <strong>{card.front || "Empty card"}</strong>
+                  <small>{card.back || "No answer"}</small>
+
+                  <span
+                    className="deck-card-helpfulness"
+                    style={{
+                      color: getHelpfulnessColor(percentage),
+                    }}
+                    title={
+                      percentage === null
+                        ? "No votes yet"
+                        : `${percentage}% helpful`
+                    }
+                  >
+                    Helpfulness: {percentage === null
+                      ? "No votes"
+                      : `${Math.round(percentage)}%`}
+                  </span>
+
+                  <div className="deck-sidebar-card-icons">
+                    {isCardCreator(card) && (
+                      <span
+                        className="creator-icon"
+                        title="You created this card"
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m14 6 4 4M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z" />
+                        </svg>
+                      </span>
+                    )}
+
+                    {canDeleteCard(card) && (
+                      <button
+                        type="button"
+                        className="delete-icon"
+                        title="Delete card"
+                        aria-label={`Delete card ${index + 1}`}
+                        disabled={!!deletingCardId}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleDeleteCard(card);
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 6h18M8 6V4h8v2m-11 0 1 14h12l1-14M10 10v7m4-7v7" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {filteredCards.length === 0 && (
               <p className="deck-sidebar-empty">

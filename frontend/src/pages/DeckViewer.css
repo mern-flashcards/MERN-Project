@@ -1,7 +1,7 @@
 
 .deck-page {
   min-height: 100vh;
-  padding: 30px 5%;
+  padding: 20px 5%;
   box-sizing: border-box;
   background: #f7f7fb;
 }
@@ -10,7 +10,7 @@
   display: flex;
   align-items: flex-start;
   gap: 25px;
-  margin-bottom: 35px;
+  margin-bottom: 5px;
 }
 
 .deck-page-header h1 {
@@ -151,12 +151,18 @@
 }
 
 .deck-card-counter {
-  margin: 0 0 15px;
+  position: relative;
+  top: -40px;
+  width: 100%;
+  margin: 0 0 5px;
   color: #77758a;
   font-size: 13px;
+  text-align: center;
 }
 
 .study-flashcard {
+  position: relative;
+  top: -40px;
   width: 100%;
   aspect-ratio: 5 / 3;
   padding: 25px;
@@ -205,6 +211,8 @@
 }
 
 .study-card-meta {
+  position: relative;
+  top: -40px;
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -238,20 +246,18 @@
   cursor: not-allowed;
 }
 
-.study-card-delete-error {
-  width: 100%;
-  margin-top: 7px;
-  text-align: left;
-}
-
 .deck-card-controls {
+  position: relative;
+  top: -40px;
+  width: 100%;
   display: flex;
+  justify-content: space-between;
   gap: 15px;
-  margin-top: 22px;
+  margin: 0 0 15px;
 }
 
 .deck-card-controls button {
-  padding: 10px 22px;
+  padding: 8px 18px;
   border: 1px solid #dedee8;
   border-radius: 8px;
   background: white;
@@ -520,41 +526,6 @@
   text-align: center;
 }
 
-@media (max-width: 800px) {
-  .deck-page-content {
-    grid-template-columns: 1fr;
-  }
-
-  .deck-card-sidebar {
-    max-height: 500px;
-  }
-}
-
-@media (max-width: 550px) {
-  .deck-page {
-    padding: 20px 15px;
-  }
-
-  .deck-page-header {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .deck-header-right {
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-end;
-  }
-
-  .deck-header-right .deck-rating {
-    max-width: 430px;
-  }
-
-  .study-flashcard-text {
-    font-size: 16px;
-  }
-}
-
 .deck-rating {
   margin-top: 0;
   width: 100%;
@@ -735,10 +706,91 @@
   color: #777286 !important;
 }
 
-@media (max-width: 600px) {
-  .deck-rating {
-    max-width: 100%;
-  }
+.study-card-helpfulness {
+  position: relative;
+  top: -40px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 15px;
+  box-sizing: border-box;
+  border: 1px solid #e5e5ed;
+  border-radius: 9px;
+  background: white;
+}
+
+.helpfulness-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #55536a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.helpfulness-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.helpfulness-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #dedee8;
+  border-radius: 7px;
+  background: white;
+  color: #77758a;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.helpfulness-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.helpfulness-up:hover,
+.helpfulness-up.selected {
+  border-color: #8bc9a5;
+  background: #edf8f1;
+  color: #258653;
+}
+
+.helpfulness-down:hover,
+.helpfulness-down.selected {
+  border-color: #e5aaaa;
+  background: #fff1f0;
+  color: #c0392b;
+}
+
+.helpfulness-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.helpfulness-percentage {
+  margin-left: auto;
+  color: #77758a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.helpfulness-status {
+  display: block;
+  margin-top: 8px;
+  color: #77758a;
+  font-size: 11px;
+}
+
+.study-card-helpfulness .add-card-error {
+  margin-top: 8px;
 }
 
 .deck-back-button {
@@ -746,7 +798,6 @@
   flex-shrink: 0;
   margin-top: 0;
 }
-
 
 .deck-sidebar-card {
   position: relative;
@@ -802,4 +853,77 @@
 .deck-sidebar-card-icons .delete-icon:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.deck-card-sort {
+  width: 100%;
+  padding: 10px 11px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+  border: 1px solid #dedee8;
+  border-radius: 8px;
+  background: white;
+  color: #55536a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.deck-card-sort:focus {
+  outline: none;
+  border-color: #5b4bdb;
+}
+
+.deck-sidebar-card .deck-card-helpfulness {
+  display: block;
+  position: static;
+  min-width: 0;
+  padding: 0;
+  margin-top: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+@media (max-width: 800px) {
+  .deck-page-content {
+    grid-template-columns: 1fr;
+  }
+
+  .deck-card-sidebar {
+    max-height: 500px;
+  }
+}
+
+@media (max-width: 600px) {
+  .deck-rating {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 550px) {
+  .deck-page {
+    padding: 20px 15px;
+  }
+
+  .deck-page-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .deck-header-right {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+
+  .deck-header-right .deck-rating {
+    max-width: 430px;
+  }
+
+  .study-flashcard-text {
+    font-size: 16px;
+  }
 }
