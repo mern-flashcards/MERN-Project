@@ -5,6 +5,24 @@
   box-sizing: border-box;
 }
 
+.toggle-password {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  background: rgba(91, 75, 219, 0.08);
+}
 body {
   margin: 0;
   font-family: "DM Sans", sans-serif;
@@ -92,6 +110,10 @@ body {
   font-size: 15px;
 }
 
+.register-hero > small {
+  color: #e2ddff;
+}
+
 /* FLASHCARD PREVIEW */
 
 .register-preview {
@@ -138,7 +160,7 @@ body {
   color: #6552eb;
 }
 
-.preview-front h3 {
+.preview-front h2 {
   font-family: "Space Grotesk", sans-serif;
   font-size: 21px;
   line-height: 1.3;
