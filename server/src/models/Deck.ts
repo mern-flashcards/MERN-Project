@@ -1,5 +1,24 @@
 import mongoose from 'mongoose';
 
+const ratingSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    difficulty: {
+      type: Number,
+      required: true,
+      min: 1,
+      max: 5
+    }
+  },
+  {
+    _id: false
+  }
+);
+
 const deckSchema = new mongoose.Schema(
   {
     deckName: {
@@ -23,6 +42,10 @@ const deckSchema = new mongoose.Schema(
     helpfulness: {
       type: Number,
       default: 0
+    },
+    ratings: {
+      type: [ratingSchema],
+      default: []
     },
     userId: {
       type: String,

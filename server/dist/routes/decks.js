@@ -19,6 +19,22 @@ const Class_1 = __importDefault(require("../models/Class"));
 const Card_1 = __importDefault(require("../models/Card"));
 const User_1 = __importDefault(require("../models/User"));
 const router = (0, express_1.Router)();
+function getRatingStats(deck, userId) {
+    var _a;
+    const ratings = deck.ratings || [];
+    const average = ratings.length > 0
+        ? ratings.reduce((total, rating) => total + rating.difficulty, 0) / ratings.length
+        : 0;
+    const userRating = userId
+        ? ((_a = ratings.find((rating) => rating.userId === userId)) === null || _a === void 0 ? void 0 : _a.difficulty) || null
+        : null;
+    return {
+        averageDifficulty: Number(average.toFixed(1)),
+        ratingCount: ratings.length,
+        userDifficulty: userRating
+    };
+}
+// Create a deck.
 router.post('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { deckName, description, userId, classId } = req.body;
@@ -142,12 +158,66 @@ router.post('/:deckId/cards', (req, res) => __awaiter(void 0, void 0, void 0, fu
         res.status(500).json({ error: 'Unable to create flashcard' });
     }
 }));
+// Submit or update a user's difficulty rating.
+router.post('/:deckId/ratings', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { deckId } = req.params;
+        const { userId, difficulty } = req.body;
+        if (!mongoose_1.default.Types.ObjectId.isValid(deckId)) {
+            res.status(400).json({ error: 'Invalid deck ID' });
+            return;
+        }
+        if (!mongoose_1.default.Types.ObjectId.isValid(userId)) {
+            res.status(400).json({ error: 'Invalid user ID' });
+            return;
+        }
+        if (!Number.isInteger(difficulty) ||
+            difficulty < 1 ||
+            difficulty > 5) {
+            res.status(400).json({
+                error: 'Difficulty must be a number between 1 and 5'
+            });
+            return;
+        }
+        const user = yield User_1.default.findById(userId);
+        if (!user) {
+            res.status(404).json({ error: 'User not found' });
+            return;
+        }
+        const deck = yield Deck_1.default.findById(deckId);
+        if (!deck) {
+            res.status(404).json({ error: 'Deck not found' });
+            return;
+        }
+        const existingRating = deck.ratings.find((rating) => rating.userId === userId);
+        if (existingRating) {
+            existingRating.difficulty = difficulty;
+        }
+        else {
+            deck.ratings.push({ userId, difficulty });
+        }
+        yield deck.save();
+        res.status(200).json({
+            message: 'Difficulty rating saved successfully',
+            ratingStats: getRatingStats(deck, userId)
+        });
+    }
+    catch (error) {
+        console.error('Error saving difficulty rating:', error);
+        res.status(500).json({ error: 'Unable to save difficulty rating' });
+    }
+}));
 // Get one deck and its flashcards.
 router.get('/:deckId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { deckId } = req.params;
+        const userId = typeof req.query.userId === 'string' ? req.query.userId : undefined;
         if (!mongoose_1.default.Types.ObjectId.isValid(deckId)) {
             res.status(400).json({ error: 'Invalid deck ID' });
+            return;
+        }
+        if (userId && !mongoose_1.default.Types.ObjectId.isValid(userId)) {
+            res.status(400).json({ error: 'Invalid user ID' });
             return;
         }
         const deck = yield Deck_1.default.findById(deckId);
@@ -158,7 +228,8 @@ router.get('/:deckId', (req, res) => __awaiter(void 0, void 0, void 0, function*
         const cards = yield Card_1.default.find({ deckId }).sort({ index: 1 });
         res.status(200).json({
             deck,
-            cards
+            cards,
+            ratingStats: getRatingStats(deck, userId)
         });
     }
     catch (error) {

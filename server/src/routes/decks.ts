@@ -1,4 +1,3 @@
-
 import { Router, Request, Response } from 'express';
 import mongoose from 'mongoose';
 
@@ -9,6 +8,29 @@ import User from '../models/User';
 
 const router = Router();
 
+function getRatingStats(deck: any, userId?: string) {
+  const ratings = deck.ratings || [];
+
+  const average =
+    ratings.length > 0
+      ? ratings.reduce(
+          (total: number, rating: any) => total + rating.difficulty,
+          0
+        ) / ratings.length
+      : 0;
+
+  const userRating = userId
+    ? ratings.find((rating: any) => rating.userId === userId)?.difficulty || null
+    : null;
+
+  return {
+    averageDifficulty: Number(average.toFixed(1)),
+    ratingCount: ratings.length,
+    userDifficulty: userRating
+  };
+}
+
+// Create a deck.
 router.post('/', async (req: Request, res: Response): Promise<void> => {
   try {
     const { deckName, description, userId, classId } = req.body;
@@ -168,13 +190,83 @@ router.post('/:deckId/cards', async (req: Request, res: Response): Promise<void>
   }
 });
 
+// Submit or update a user's difficulty rating.
+router.post('/:deckId/ratings', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { deckId } = req.params;
+    const { userId, difficulty } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(deckId)) {
+      res.status(400).json({ error: 'Invalid deck ID' });
+      return;
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      res.status(400).json({ error: 'Invalid user ID' });
+      return;
+    }
+
+    if (
+      !Number.isInteger(difficulty) ||
+      difficulty < 1 ||
+      difficulty > 5
+    ) {
+      res.status(400).json({
+        error: 'Difficulty must be a number between 1 and 5'
+      });
+      return;
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    const deck = await Deck.findById(deckId);
+
+    if (!deck) {
+      res.status(404).json({ error: 'Deck not found' });
+      return;
+    }
+
+    const existingRating = deck.ratings.find(
+      (rating: any) => rating.userId === userId
+    );
+
+    if (existingRating) {
+      existingRating.difficulty = difficulty;
+    } else {
+      deck.ratings.push({ userId, difficulty });
+    }
+
+    await deck.save();
+
+    res.status(200).json({
+      message: 'Difficulty rating saved successfully',
+      ratingStats: getRatingStats(deck, userId)
+    });
+  } catch (error) {
+    console.error('Error saving difficulty rating:', error);
+    res.status(500).json({ error: 'Unable to save difficulty rating' });
+  }
+});
+
 // Get one deck and its flashcards.
 router.get('/:deckId', async (req: Request, res: Response): Promise<void> => {
   try {
     const { deckId } = req.params;
+    const userId =
+      typeof req.query.userId === 'string' ? req.query.userId : undefined;
 
     if (!mongoose.Types.ObjectId.isValid(deckId)) {
       res.status(400).json({ error: 'Invalid deck ID' });
+      return;
+    }
+
+    if (userId && !mongoose.Types.ObjectId.isValid(userId)) {
+      res.status(400).json({ error: 'Invalid user ID' });
       return;
     }
 
@@ -189,7 +281,8 @@ router.get('/:deckId', async (req: Request, res: Response): Promise<void> => {
 
     res.status(200).json({
       deck,
-      cards
+      cards,
+      ratingStats: getRatingStats(deck, userId)
     });
   } catch (error) {
     console.error('Error retrieving deck:', error);
