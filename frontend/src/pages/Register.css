@@ -210,7 +210,7 @@ body {
 }
 
 .register-heading p {
-  color: #77738e;
+  color: #1c1b2e;
   font-size: 16px;
   margin: 0;
 }
@@ -222,7 +222,7 @@ body {
   font-size: 14px;
   font-weight: 600;
   margin: 17px 0 8px;
-  color: #29263c;
+  color: #211f32;
 }
 
 .register-form > input,
@@ -325,7 +325,7 @@ body {
 
 .register-signin {
   text-align: center;
-  color: #77738e;
+  color: #1c1b2e;
   font-size: 14px;
   margin-top: 25px;
 }
@@ -347,7 +347,7 @@ body {
   margin-top: 35px;
   padding-top: 20px;
   text-align: center;
-  color: #9995aa;
+  color: #1c1b2e;
   font-size: 11px;
   line-height: 1.7;
 }
@@ -390,4 +390,7 @@ body {
   .register-legal {
     margin-top: 25px;
   }
+}
+#prompt {
+	color: #3524ef
 }

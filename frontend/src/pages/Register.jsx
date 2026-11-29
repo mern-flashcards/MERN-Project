@@ -142,7 +142,7 @@ function Register() {
           </div>
 
           <div className="register-heading">
-            <span className="register-eyebrow">GET STARTED</span>
+            <span className="register-eyebrow" id="prompt">GET STARTED</span>
             <h2>Create your account</h2>
             <p>Join us and start building your knowledge.</p>
           </div>
