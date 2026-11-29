@@ -50,3 +50,21 @@
 .logout-button:hover {
   background: #f5f5f8;
 }
+
+
+.admin-button {
+  padding: 9px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #5b4bdb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-button:hover {
+  background: #4939c4;
+  transform: translateY(-1px);
+}

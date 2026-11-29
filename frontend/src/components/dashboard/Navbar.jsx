@@ -1,7 +1,10 @@
+
 import UserInfo from "./UserInfo";
 import "./Navbar.css";
 
 function Navbar({ user, onLogout }) {
+  const isAdminPage = window.location.pathname === "/admin";
+
   return (
     <header className="dashboard-navbar">
       <div className="dashboard-brand">
@@ -10,6 +13,17 @@ function Navbar({ user, onLogout }) {
       </div>
 
       <div className="navbar-right">
+        {user?.role === "admin" && (
+          <button
+            className="admin-button"
+            onClick={() => {
+              window.location.href = isAdminPage ? "/dashboard" : "/admin";
+            }}
+          >
+            {isAdminPage ? "Dashboard" : "Admin"}
+          </button>
+        )}
+
         <UserInfo user={user} />
 
         <button
