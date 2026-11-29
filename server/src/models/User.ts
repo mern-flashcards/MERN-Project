@@ -29,8 +29,12 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      default: 'user',
-      trim: true
+      enum: ['user', 'admin'],
+      default: 'user'
+    },
+    isDisabled: {
+      type: Boolean,
+      default: false
     },
     classes: [{
       type: mongoose.Schema.Types.ObjectId,
