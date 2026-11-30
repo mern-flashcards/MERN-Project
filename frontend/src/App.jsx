@@ -4,6 +4,8 @@ import Dashboard from "./pages/Dashboard";
 import DeckViewer from "./pages/DeckViewer";
 import AdminDashboard from "./pages/AdminDashboard";
 import VerifyEmail from "./pages/VerifyEmail";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   const path = window.location.pathname;
@@ -20,6 +22,14 @@ function App() {
 
   if (path === "/verify-email") {
     return <VerifyEmail />;
+  }
+
+  if (path === "/forgot-password") {
+    return <ForgotPassword />;
+  }
+
+  if (path === "/reset-password") {
+    return <ResetPassword />;
   }
 
   if (path === "/admin") {

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import './Login.css';
 
@@ -48,7 +47,7 @@ function Login() {
       }
 
       sessionStorage.setItem('user', JSON.stringify(data));
-      window.location.href = "/dashboard";
+      window.location.href = '/dashboard';
 
     } catch {
       setError('Could not reach the server. Please try again.');
@@ -158,7 +157,7 @@ function Login() {
           <label className="field">
             <span className="field-row">
               Password
-              <a href="#" className="link-subtle">
+              <a href="/forgot-password" className="link-subtle">
                 Forgot password?
               </a>
             </span>
