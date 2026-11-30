@@ -8,38 +8,54 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendVerificationEmail = sendVerificationEmail;
-const nodemailer_1 = __importDefault(require("nodemailer"));
+const googleapis_1 = require("googleapis");
 function sendVerificationEmail(email, token) {
     return __awaiter(this, void 0, void 0, function* () {
         const frontendUrl = process.env.FRONTEND_URL;
         const emailUser = process.env.EMAIL_USER;
-        const emailPassword = process.env.EMAIL_APP_PASSWORD;
-        if (!frontendUrl || !emailUser || !emailPassword) {
+        const clientId = process.env.GOOGLE_CLIENT_ID;
+        const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+        const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
+        if (!frontendUrl ||
+            !emailUser ||
+            !clientId ||
+            !clientSecret ||
+            !refreshToken) {
             throw new Error('Email configuration is missing from .env');
         }
-        const transporter = nodemailer_1.default.createTransport({
-            service: 'gmail',
-            auth: {
-                user: emailUser,
-                pass: emailPassword
-            }
+        const oauth2Client = new googleapis_1.google.auth.OAuth2(clientId, clientSecret);
+        oauth2Client.setCredentials({
+            refresh_token: refreshToken
+        });
+        const gmail = googleapis_1.google.gmail({
+            version: 'v1',
+            auth: oauth2Client
         });
         const verificationLink = `${frontendUrl}/verify-email?token=${token}`;
-        yield transporter.sendMail({
-            from: `"Flashcards" <${emailUser}>`,
-            to: email,
-            subject: 'Verify your Flashcards account',
-            html: `
+        const message = [
+            `From: "Flashcards" <${emailUser}>`,
+            `To: ${email}`,
+            'Subject: Verify your Flashcards account',
+            'MIME-Version: 1.0',
+            'Content-Type: text/html; charset=UTF-8',
+            '',
+            `
       <h2>Welcome to Flashcards!</h2>
       <p>Please click the link below to verify your email address.</p>
       <a href="${verificationLink}">Verify My Email</a>
       <p>This link will expire after 24 hours.</p>
     `
+        ].join('\r\n');
+        const encodedMessage = Buffer
+            .from(message)
+            .toString('base64url');
+        yield gmail.users.messages.send({
+            userId: 'me',
+            requestBody: {
+                raw: encodedMessage
+            }
         });
     });
 }
