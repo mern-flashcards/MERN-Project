@@ -4,8 +4,4 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Debug builds only: let the WebView load the local Vite dev server
-         over plain http (WEB_URL=local -> http://10.0.2.2:3000). Release
-         builds keep Android's default of HTTPS-only. -->
-    <application android:usesCleartextTraffic="true"/>
 </manifest>
