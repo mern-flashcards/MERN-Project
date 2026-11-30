@@ -43,7 +43,7 @@ function ForgotPassword() {
   }
 
   return (
-    <div className="password-reset-page">
+    <main className="password-reset-page">
       <form className="password-reset-form" onSubmit={handleSubmit}>
         <h1>Forgot password?</h1>
         <p className="password-reset-subtitle">
@@ -72,7 +72,7 @@ function ForgotPassword() {
           <a href="/">Back to login</a>
         </p>
       </form>
-    </div>
+    </main>
   );
 }
 

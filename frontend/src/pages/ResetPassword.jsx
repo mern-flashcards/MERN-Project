@@ -59,7 +59,7 @@ function ResetPassword() {
   }
 
   return (
-    <div className="password-reset-page">
+    <main className="password-reset-page">
       <form className="password-reset-form" onSubmit={handleSubmit}>
         <h1>Reset password</h1>
         <p className="password-reset-subtitle">
@@ -120,7 +120,7 @@ function ResetPassword() {
           </p>
         )}
       </form>
-    </div>
+    </main>
   );
 }
 
