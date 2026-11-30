@@ -23,6 +23,7 @@
 .toggle-password:hover {
   background: rgba(91, 75, 219, 0.08);
 }
+
 body {
   margin: 0;
   font-family: "DM Sans", sans-serif;
@@ -109,7 +110,6 @@ body {
   max-width: 390px;
   font-size: 15px;
 }
-
 
 /* FLASHCARD PREVIEW */
 
@@ -410,6 +410,18 @@ body {
     margin-top: 25px;
   }
 }
+
 #prompt {
-	color: #3524ef
+  color: #3524ef;
+}
+
+.register-success {
+  margin-top: 25px;
+  padding: 16px;
+  border: 1px solid #ccebd7;
+  border-radius: 9px;
+  background: #effaf3;
+  color: #21834a;
+  font-size: 14px;
+  line-height: 1.6;
 }

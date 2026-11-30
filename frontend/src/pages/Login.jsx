@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import './Login.css';
 
@@ -7,10 +8,15 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendMessage, setResendMessage] = useState('');
+  const [resending, setResending] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setResendMessage('');
+    setNeedsVerification(false);
 
     if (!login.trim() || !password) {
       setError('Please enter your username and password.');
@@ -33,6 +39,11 @@ function Login() {
 
       if (!res.ok) {
         setError(data.message || data.error || 'Invalid username or password.');
+
+        if (res.status === 403 && data.message?.toLowerCase().includes('verify')) {
+          setNeedsVerification(true);
+        }
+
         return;
       }
 
@@ -44,6 +55,36 @@ function Login() {
 
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    setResending(true);
+    setResendMessage('');
+
+    try {
+      const res = await fetch('/auth/resend-verification-by-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          login: login.trim()
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setResendMessage(data.message || 'Could not resend verification email.');
+        return;
+      }
+
+      setResendMessage(data.message || 'Verification email sent. Please check your inbox.');
+
+    } catch {
+      setResendMessage('Could not reach the server. Please try again.');
+
+    } finally {
+      setResending(false);
     }
   }
 
@@ -81,6 +122,23 @@ function Login() {
           {error && (
             <div className="form-error" role="alert">
               {error}
+            </div>
+          )}
+
+          {needsVerification && (
+            <div className="verification-message">
+              <button
+                type="button"
+                className="resend-verification"
+                onClick={handleResendVerification}
+                disabled={resending || !login.trim()}
+              >
+                {resending ? 'Sending email...' : 'Resend verification email'}
+              </button>
+
+              {resendMessage && (
+                <p className="resend-message">{resendMessage}</p>
+              )}
             </div>
           )}
 

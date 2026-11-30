@@ -3,6 +3,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import DeckViewer from "./pages/DeckViewer";
 import AdminDashboard from "./pages/AdminDashboard";
+import VerifyEmail from "./pages/VerifyEmail";
 
 function App() {
   const path = window.location.pathname;
@@ -16,6 +17,10 @@ function App() {
   }
 
   const loggedIn = Boolean(user);
+
+  if (path === "/verify-email") {
+    return <VerifyEmail />;
+  }
 
   if (path === "/admin") {
     if (loggedIn && user.role === "admin") {

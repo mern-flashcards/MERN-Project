@@ -1,3 +1,4 @@
+
 .login-page {
   --primary: #5b4bdb;
   --primary-dark: #4636c4;
@@ -298,4 +299,34 @@
   .flashcard--front {
     animation: none;
   }
+}
+
+.verification-message {
+  margin-top: -8px;
+  margin-bottom: 12px;
+}
+
+.resend-verification {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resend-verification:hover {
+  text-decoration: underline;
+}
+
+.resend-verification:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.resend-message {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #555;
 }

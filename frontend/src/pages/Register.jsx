@@ -2,7 +2,6 @@
 import { useState } from "react";
 import "./Register.css";
 
-// Main registration page component
 function Register() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -16,13 +15,12 @@ function Register() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [registered, setRegistered] = useState(false);
 
-  // Runs when the user submits the registration form
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
-    // Makes sure all fields have been filled out
     if (
       !firstName.trim() ||
       !lastName.trim() ||
@@ -35,13 +33,11 @@ function Register() {
       return;
     }
 
-    // Checks whether both password fields match
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
-    // Requires a password with at least 8 characters
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;
@@ -50,7 +46,6 @@ function Register() {
     setLoading(true);
 
     try {
-      // Sends the registration information to the backend API
       const response = await fetch("/auth/register", {
         method: "POST",
         headers: {
@@ -67,28 +62,81 @@ function Register() {
 
       const data = await response.json().catch(() => ({}));
 
-      // Checks whether the backend returned an unsuccessful status
       if (!response.ok) {
         setError(data.message || "Unable to create your account.");
         return;
       }
 
-      // Redirects to login after successful registration
-      window.location.href = "/login";
-
+      setRegistered(true);
     } catch {
       setError("Unable to connect to the server.");
-
     } finally {
       setLoading(false);
     }
   }
 
+  if (registered) {
+    return (
+      <div className="register-page">
+        <section className="register-left">
+          <div className="register-brand">
+            <div className="register-brand-icon">F</div>
+            <span>flashcards</span>
+          </div>
+
+          <div className="register-hero">
+            <span className="register-eyebrow">ONE LAST STEP</span>
+            <h1>
+              You're almost
+              <br />
+              <span>ready to learn.</span>
+            </h1>
+            <p>
+              Check your inbox to verify your email address
+              and activate your account.
+            </p>
+          </div>
+
+          <div className="register-footer">
+            <span>STUDY SMARTER. NOT HARDER.</span>
+            <span>© 2026 FLASHCARDS</span>
+          </div>
+        </section>
+
+        <section className="register-right">
+          <div className="register-form">
+            <div className="register-mobile-brand">
+              <div className="register-brand-icon">F</div>
+              <span>flashcards</span>
+            </div>
+
+            <div className="register-heading">
+              <span className="register-eyebrow">CHECK YOUR EMAIL</span>
+              <h2>Verify your account</h2>
+              <p>
+                We've sent a verification link to:
+              </p>
+              <strong>{email}</strong>
+            </div>
+
+            <div className="register-success">
+              Your account has been created. Click the
+              verification link in your email to finish
+              setting up your account.
+            </div>
+
+            <div className="register-signin">
+              Already verified? <a href="/login">Sign in</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <main>
     <div className="register-page">
-
-      {/* LEFT SIDE: Branding and decorative content */}
       <section className="register-left">
         <div className="register-brand">
           <div className="register-brand-icon">F</div>
@@ -109,7 +157,6 @@ function Register() {
             Create an account and start learning at your own pace.
           </p>
 
-          {/* Decorative flashcard illustration */}
           <div className="register-preview">
             <div className="register-preview-card preview-back"></div>
             <div className="register-preview-card preview-middle"></div>
@@ -133,10 +180,8 @@ function Register() {
         </div>
       </section>
 
-      {/* RIGHT SIDE: Registration form */}
       <section className="register-right">
         <form className="register-form" onSubmit={handleSubmit}>
-
           <div className="register-mobile-brand">
             <div className="register-brand-icon">F</div>
             <span>flashcards</span>
@@ -154,7 +199,6 @@ function Register() {
             </div>
           )}
 
-          {/* First name input */}
           <label htmlFor="register-first-name">First name</label>
           <input
             id="register-first-name"
@@ -165,7 +209,6 @@ function Register() {
             autoComplete="given-name"
           />
 
-          {/* Last name input */}
           <label htmlFor="register-last-name">Last name</label>
           <input
             id="register-last-name"
@@ -176,7 +219,6 @@ function Register() {
             autoComplete="family-name"
           />
 
-          {/* Username input */}
           <label htmlFor="register-username">Username</label>
           <input
             id="register-username"
@@ -187,7 +229,6 @@ function Register() {
             autoComplete="username"
           />
 
-          {/* Email input */}
           <label htmlFor="register-email">Email address</label>
           <input
             id="register-email"
@@ -198,7 +239,6 @@ function Register() {
             autoComplete="email"
           />
 
-          {/* Password input */}
           <label htmlFor="register-password">Password</label>
           <div className="register-password">
             <input
@@ -218,7 +258,6 @@ function Register() {
             </button>
           </div>
 
-          {/* Confirm password input */}
           <label htmlFor="register-confirm-password">
             Confirm password
           </label>
