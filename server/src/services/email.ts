@@ -1,4 +1,4 @@
-import { google } from 'googleapis';
+const { google }: any = require('googleapis');
 
 export async function sendVerificationEmail(
   email: string,
