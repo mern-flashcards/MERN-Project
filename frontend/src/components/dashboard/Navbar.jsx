@@ -8,7 +8,7 @@ function Navbar({ user, onLogout }) {
   return (
     <header className="dashboard-navbar">
       <div className="dashboard-brand">
-        <span className="brand-icon">S</span>
+        <span className="brand-icon">F</span>
         <h1>Flashcards</h1>
       </div>
 
