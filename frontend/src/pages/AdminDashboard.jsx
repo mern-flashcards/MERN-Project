@@ -194,20 +194,20 @@ function AdminDashboard() {
                 <tbody>
                   {users.map((item) => (
                     <tr key={item._id}>
-                      <td>
+                      <td data-label="Name">
                         {`${item.firstName || ""} ${item.lastName || ""}`.trim() || "—"}
                       </td>
 
-                      <td>{item.login}</td>
-                      <td>{item.email || "—"}</td>
+                      <td data-label="Username">{item.login}</td>
+                      <td data-label="Email">{item.email || "—"}</td>
 
-                      <td>
+                      <td data-label="Role">
                         <span className={`admin-role ${item.role}`}>
                           {item.role}
                         </span>
                       </td>
 
-                      <td>
+                      <td data-label="Status">
                         <span
                           className={`admin-status ${
                             item.isDisabled ? "disabled" : "active"
@@ -217,7 +217,7 @@ function AdminDashboard() {
                         </span>
                       </td>
 
-                      <td>
+                      <td data-label="Actions">
                         <div className="admin-actions">
                           {item._id !== user._id && (
                             <>

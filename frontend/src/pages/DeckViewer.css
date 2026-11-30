@@ -21,7 +21,7 @@
 
 .deck-page-header p {
   margin: 0;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 14px;
 }
 
@@ -152,17 +152,15 @@
 
 .deck-card-counter {
   position: relative;
-  top: -40px;
   width: 100%;
   margin: 0 0 5px;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 13px;
   text-align: center;
 }
 
 .study-flashcard {
   position: relative;
-  top: -40px;
   width: 100%;
   aspect-ratio: 5 / 3;
   padding: 25px;
@@ -187,7 +185,7 @@
 }
 
 .study-flashcard-label {
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -206,13 +204,12 @@
 }
 
 .study-flashcard-hint {
-  color: #9996aa;
+  color: #6b6a7d;
   font-size: 12px;
 }
 
 .study-card-meta {
   position: relative;
-  top: -40px;
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -222,7 +219,7 @@
 }
 
 .study-card-creator {
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 12px;
   text-align: left;
 }
@@ -248,7 +245,6 @@
 
 .deck-card-controls {
   position: relative;
-  top: -40px;
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -293,7 +289,7 @@
 
 .deck-empty-study p {
   margin: 0;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 13px;
 }
 
@@ -325,7 +321,7 @@
 
 .deck-sidebar-header p {
   margin: 0;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 12px;
 }
 
@@ -467,7 +463,7 @@
 }
 
 .deck-sidebar-card small {
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -515,14 +511,14 @@
 
 .deck-sidebar-empty {
   padding: 15px 5px;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 13px;
   text-align: center;
 }
 
 .deck-page-message {
   padding: 50px;
-  color: #77758a;
+  color: #6b6a7d;
   text-align: center;
 }
 
@@ -549,27 +545,27 @@
 }
 
 .deck-rating-score.score-1 strong {
-  color: #22a06b;
+  color: #1c7540;
 }
 
 .deck-rating-score.score-2 strong {
-  color: #8bbd45;
+  color: #3f7a1a;
 }
 
 .deck-rating-score.score-3 strong {
-  color: #d2ae35;
+  color: #7f6200;
 }
 
 .deck-rating-score.score-4 strong {
-  color: #e68b35;
+  color: #b04a00;
 }
 
 .deck-rating-score.score-5 strong {
-  color: #dc4d4d;
+  color: #b83232;
 }
 
 .deck-rating-score span {
-  color: #888397;
+  color: #6b6a7d;
   font-size: 14px;
 }
 
@@ -586,7 +582,7 @@
 
 .deck-rating-details span {
   font-size: 12px;
-  color: #888397;
+  color: #6b6a7d;
 }
 
 .deck-rating-button {
@@ -654,27 +650,27 @@
 .deck-rating-options button span {
   font-size: 9px;
   text-align: center;
-  color: #777286;
+  color: #6b6a7d;
 }
 
 .deck-rating-options button:nth-child(1) strong {
-  color: #22a06b;
+  color: #1c7540;
 }
 
 .deck-rating-options button:nth-child(2) strong {
-  color: #8bbd45;
+  color: #3f7a1a;
 }
 
 .deck-rating-options button:nth-child(3) strong {
-  color: #d2ae35;
+  color: #7f6200;
 }
 
 .deck-rating-options button:nth-child(4) strong {
-  color: #e68b35;
+  color: #b04a00;
 }
 
 .deck-rating-options button:nth-child(5) strong {
-  color: #dc4d4d;
+  color: #b83232;
 }
 
 .deck-rating-options button:hover,
@@ -697,18 +693,17 @@
 .deck-rating-your-score {
   margin: 10px 0 0;
   font-size: 11px;
-  color: #888397;
+  color: #6b6a7d;
 }
 
 .deck-rating-status {
   margin-top: 10px !important;
   font-size: 12px !important;
-  color: #777286 !important;
+  color: #6b6a7d !important;
 }
 
 .study-card-helpfulness {
   position: relative;
-  top: -40px;
   width: 100%;
   margin-top: 18px;
   padding: 13px 15px;
@@ -740,7 +735,7 @@
   border: 1px solid #dedee8;
   border-radius: 7px;
   background: white;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 13px;
   cursor: pointer;
   transition: all 0.15s;
@@ -760,7 +755,7 @@
 .helpfulness-up.selected {
   border-color: #8bc9a5;
   background: #edf8f1;
-  color: #258653;
+  color: #1c7540;
 }
 
 .helpfulness-down:hover,
@@ -777,7 +772,7 @@
 
 .helpfulness-percentage {
   margin-left: auto;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 12px;
   font-weight: 600;
 }
@@ -785,7 +780,7 @@
 .helpfulness-status {
   display: block;
   margin-top: 8px;
-  color: #77758a;
+  color: #6b6a7d;
   font-size: 11px;
 }
 
@@ -887,54 +882,107 @@
   box-sizing: border-box;
 }
 
+/* Let the title take the free space and wrap instead of being squeezed
+   into a sliver beside the rating box. */
+.deck-title-area {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.deck-page-header h1 {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 800px) {
-  .deck-page-content {
-    grid-template-columns: 1fr;
-  }
-
-  .deck-card-sidebar {
-    max-height: 500px;
-  }
-
-  /* The -40px lift above tucks the study column into the empty space under
-     the title on wide screens. Once the layout stacks, the rating box sits
-     directly above, so the lift drags the counter and Prev/Next into it. */
-  .deck-card-counter,
-  .study-flashcard,
-  .study-card-meta,
-  .deck-card-controls,
-  .study-card-helpfulness {
-    top: 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .deck-rating {
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 550px) {
-  .deck-page {
-    padding: 20px 15px;
-  }
-
   .deck-page-header {
     flex-wrap: wrap;
     gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  /* Back button, then title, then rating: each on its own row. */
+  .deck-title-area {
+    flex-basis: 100%;
   }
 
   .deck-header-right {
     width: 100%;
     margin-left: 0;
-    justify-content: flex-end;
+    flex-shrink: 1;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .deck-header-right .deck-rating {
+    flex: 1 1 auto;
+    min-width: 0;
     max-width: 430px;
   }
 
+  .deck-page-content {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .deck-card-sidebar {
+    max-height: 500px;
+    margin-top: 0;
+  }
+
+  /* Finger-sized touch targets. */
+  .deck-back-button,
+  .deck-card-controls button {
+    min-height: 44px;
+  }
+
+  .deck-card-controls button {
+    min-width: 110px;
+  }
+
+  .helpfulness-button,
+  .study-card-delete,
+  .difficulty-toggle,
+  .add-card-button {
+    min-height: 40px;
+  }
+
+  .helpfulness-actions {
+    flex-wrap: wrap;
+  }
+
+  .deck-sidebar-card-icons .delete-icon,
+  .deck-sidebar-card-icons .creator-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .deck-sidebar-card {
+    padding-right: 60px;
+  }
+
+  .deck-rating-options button {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 550px) {
+  .deck-page {
+    padding: 16px 16px 32px;
+  }
+
+  .study-flashcard {
+    padding: 20px 16px;
+  }
+
   .study-flashcard-text {
-    font-size: 16px;
+    font-size: 18px;
+  }
+
+  .deck-rating-options {
+    gap: 5px;
+  }
+
+  .deck-rating-options button span {
+    font-size: 10px;
   }
 }

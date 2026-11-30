@@ -1,9 +1,11 @@
 .dashboard-navbar {
-  height: 70px;
-  padding: 0 32px;
+  min-height: 70px;
+  padding: 10px 32px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px 16px;
   background: white;
   border-bottom: 1px solid #e5e5e5;
 }
@@ -15,6 +17,7 @@
 }
 
 .dashboard-brand h1 {
+  margin: 0;
   font-size: 22px;
   color: #252538;
 }
@@ -67,4 +70,45 @@
 .admin-button:hover {
   background: #4939c4;
   transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .dashboard-navbar {
+    padding: 10px 16px;
+  }
+
+  .navbar-right {
+    gap: 10px;
+  }
+
+  /* The welcome heading already greets the user by name. */
+  .navbar-right .user-details {
+    display: none;
+  }
+
+  .admin-button,
+  .logout-button {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .dashboard-brand {
+    gap: 9px;
+  }
+
+  .dashboard-brand h1 {
+    font-size: 18px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  .navbar-right .user-info {
+    display: none;
+  }
 }

@@ -121,7 +121,7 @@
   border: 1px solid #f0caca;
   border-radius: 7px;
   background: white;
-  color: #c43c3c;
+  color: #b83232;
   font-size: 12px;
   cursor: pointer;
 }
@@ -137,7 +137,7 @@
 
 .class-settings-error {
   margin: 0;
-  color: #c43c3c;
+  color: #b83232;
   font-size: 13px;
 }
 

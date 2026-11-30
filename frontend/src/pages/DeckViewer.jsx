@@ -4,6 +4,13 @@ import "./DeckViewer.css";
 
 const API_BASE = "";
 
+// "Tap" on touch screens (phones, the mobile app), "Click" with a mouse.
+const TAP_VERB =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(pointer: coarse)").matches
+    ? "Tap"
+    : "Click";
+
 function DeckViewer({ deckId }) {
   const [deck, setDeck] = useState(null);
   const [cards, setCards] = useState([]);
@@ -110,12 +117,14 @@ function DeckViewer({ deckId }) {
 
   function getHelpfulnessColor(percentage) {
     if (percentage === null) {
-      return "#858597";
+      return "#6b6a7d";
     }
 
-    const red = [220, 75, 75];
-    const yellow = [225, 180, 65];
-    const green = [40, 155, 100];
+    // Dark enough that every blend between these stays at least 4.5:1
+    // against the white and lavender card backgrounds.
+    const red = [180, 45, 45];
+    const yellow = [138, 104, 0];
+    const green = [28, 117, 64];
 
     const start = percentage <= 50 ? red : yellow;
     const end = percentage <= 50 ? yellow : green;
@@ -650,7 +659,7 @@ function DeckViewer({ deckId }) {
                 </span>
 
                 <span className="study-flashcard-hint">
-                  Click to {showBack ? "see question" : "reveal answer"}
+                  {TAP_VERB} to {showBack ? "see question" : "reveal answer"}
                 </span>
               </button>
 

@@ -16,10 +16,23 @@
   font-weight: bold;
 }
 
+.user-avatar {
+  flex-shrink: 0;
+}
+
 .user-details {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.user-name,
+.user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-name {

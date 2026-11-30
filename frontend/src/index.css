@@ -17,3 +17,13 @@ body {
   background: #f6f5fb;
   -webkit-font-smoothing: antialiased;
 }
+
+/* iOS zooms the whole page when a field under 16px gets focus, and it stays
+   zoomed. Component styles set smaller sizes, so this needs !important. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

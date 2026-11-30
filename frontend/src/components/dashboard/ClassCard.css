@@ -40,6 +40,7 @@
   font-size: 14px;
   font-weight: 600;
   color: #29293c;
+  overflow-wrap: anywhere;
 }
 
 .class-card-description {
@@ -54,8 +55,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 25px;
-  height: 25px;
+  /* em-sized so the gear glyph never outgrows its box at large text sizes */
+  width: 1.75em;
+  height: 1.75em;
   border: none;
   border-radius: 7px;
   background: #f0edff;
