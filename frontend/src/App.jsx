@@ -1,13 +1,39 @@
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import DeckViewer from "./pages/DeckViewer";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   const path = window.location.pathname;
-  const loggedIn = Boolean(localStorage.getItem("user"));
+
+  let user = null;
+
+  try {
+    user = JSON.parse(sessionStorage.getItem("user") || "null");
+  } catch {
+    user = null;
+  }
+
+  const loggedIn = Boolean(user);
+
+  if (path === "/admin") {
+    if (loggedIn && user.role === "admin") {
+      return <AdminDashboard />;
+    }
+
+    window.location.href = loggedIn ? "/dashboard" : "/";
+    return null;
+  }
 
   if (path === "/dashboard" && loggedIn) {
     return <Dashboard />;
+  }
+
+  if (path.startsWith("/deck/") && loggedIn) {
+    const deckId = path.split("/")[2];
+
+    return <DeckViewer deckId={deckId} />;
   }
 
   if (path === "/register") {

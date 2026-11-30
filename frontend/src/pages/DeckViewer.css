@@ -1,0 +1,988 @@
+
+.deck-page {
+  min-height: 100vh;
+  padding: 20px 5%;
+  box-sizing: border-box;
+  background: #f7f7fb;
+}
+
+.deck-page-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 25px;
+  margin-bottom: 5px;
+}
+
+.deck-page-header h1 {
+  margin: 0 0 5px;
+  color: #29293c;
+  font-size: 25px;
+}
+
+.deck-page-header p {
+  margin: 0;
+  color: #6b6a7d;
+  font-size: 14px;
+}
+
+.deck-header-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.deck-header-right > span {
+  padding-top: 10px;
+  color: #5b4bdb;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.deck-back-button {
+  padding: 10px 14px;
+  border: 1px solid #dedee8;
+  border-radius: 8px;
+  background: white;
+  color: #5b4bdb;
+  cursor: pointer;
+}
+
+.deck-title-area {
+  position: relative;
+}
+
+.deck-difficulty {
+  position: relative;
+  margin-top: 10px;
+}
+
+.difficulty-toggle {
+  padding: 7px 11px;
+  border: 1px solid #dedee8;
+  border-radius: 7px;
+  background: white;
+  color: #5b4bdb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.difficulty-toggle span {
+  margin-left: 8px;
+  font-size: 9px;
+}
+
+.difficulty-selector {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 260px;
+  padding: 14px;
+  border: 1px solid #e5e5ed;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 5px 18px rgba(30, 25, 70, 0.12);
+}
+
+.difficulty-selector p {
+  margin: 0 0 12px;
+  color: #29293c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.difficulty-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.difficulty-options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  border: 1px solid #e5e5ed;
+  border-radius: 7px;
+  background: white;
+  color: #55536a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.difficulty-options button:hover,
+.difficulty-options button.selected {
+  border-color: #b9b2f5;
+  background: #f0edff;
+  color: #5b4bdb;
+}
+
+.difficulty-options button strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f0eff5;
+  font-size: 12px;
+}
+
+.difficulty-options button span {
+  font-size: 12px;
+}
+
+.deck-page-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.8fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.deck-study-area {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.deck-card-counter {
+  position: relative;
+  width: 100%;
+  margin: 0 0 5px;
+  color: #6b6a7d;
+  font-size: 13px;
+  text-align: center;
+}
+
+.study-flashcard {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #e5e5ed;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 4px 15px rgba(30, 25, 70, 0.05);
+  cursor: pointer;
+}
+
+.study-flashcard.flipped {
+  background: #f0edff;
+}
+
+.study-flashcard:hover {
+  border-color: #b9b2f5;
+}
+
+.study-flashcard-label {
+  color: #6b6a7d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.study-flashcard-text {
+  max-width: 100%;
+  max-height: 75%;
+  overflow-y: auto;
+  color: #29293c;
+  font-size: 22px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.study-flashcard-hint {
+  color: #6b6a7d;
+  font-size: 12px;
+}
+
+.study-card-meta {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.study-card-creator {
+  color: #6b6a7d;
+  font-size: 12px;
+  text-align: left;
+}
+
+.study-card-delete {
+  padding: 5px 9px;
+  border: 1px solid #e8caca;
+  border-radius: 6px;
+  background: white;
+  color: #c0392b;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.study-card-delete:hover {
+  background: #fff1f0;
+}
+
+.study-card-delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.deck-card-controls {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 0 0 15px;
+}
+
+.deck-card-controls button {
+  padding: 8px 18px;
+  border: 1px solid #dedee8;
+  border-radius: 8px;
+  background: white;
+  color: #5b4bdb;
+  cursor: pointer;
+}
+
+.deck-card-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.deck-empty-study {
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  box-sizing: border-box;
+  border: 1px dashed #d6d3e5;
+  border-radius: 14px;
+  background: white;
+  text-align: center;
+}
+
+.deck-empty-study h2 {
+  margin: 0 0 8px;
+  color: #29293c;
+  font-size: 20px;
+}
+
+.deck-empty-study p {
+  margin: 0;
+  color: #6b6a7d;
+  font-size: 13px;
+}
+
+.deck-card-sidebar {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 750px;
+  margin-top: 33px;
+  padding: 18px;
+  border: 1px solid #e5e5ed;
+  border-radius: 12px;
+  background: white;
+}
+
+.deck-sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.deck-sidebar-header h2 {
+  margin: 0 0 4px;
+  color: #29293c;
+  font-size: 18px;
+}
+
+.deck-sidebar-header p {
+  margin: 0;
+  color: #6b6a7d;
+  font-size: 12px;
+}
+
+.add-card-button {
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #5b4bdb;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-card-button:hover {
+  background: #4636c4;
+}
+
+.add-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 15px;
+  padding: 13px;
+  border: 1px solid #e5e5ed;
+  border-radius: 9px;
+  background: #faf9ff;
+}
+
+.add-card-form h3 {
+  margin: 0 0 3px;
+  color: #29293c;
+  font-size: 14px;
+}
+
+.add-card-form label {
+  color: #55536a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.add-card-form textarea {
+  width: 100%;
+  min-height: 65px;
+  padding: 10px;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid #dedee8;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.add-card-form textarea:focus {
+  outline: none;
+  border-color: #5b4bdb;
+}
+
+.add-card-form button {
+  padding: 10px;
+  border: none;
+  border-radius: 7px;
+  background: #5b4bdb;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-card-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.add-card-error {
+  margin: 0;
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.deck-card-search {
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+  border: 1px solid #dedee8;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.deck-card-search:focus {
+  outline: none;
+  border-color: #5b4bdb;
+}
+
+.deck-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 100px;
+  padding-right: 3px;
+}
+
+.deck-sidebar-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 13px 48px 13px 13px;
+  border: 1px solid #e5e5ed;
+  border-radius: 8px;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deck-sidebar-card:hover {
+  border-color: #b9b2f5;
+}
+
+.deck-sidebar-card.selected {
+  border-color: #5b4bdb;
+  background: #f0efff;
+}
+
+.deck-sidebar-card span {
+  color: #5b4bdb;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.deck-sidebar-card strong {
+  color: #29293c;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.deck-sidebar-card small {
+  color: #6b6a7d;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.deck-sidebar-card-icons {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.deck-sidebar-card-icons button {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.deck-sidebar-card-icons .creator-icon {
+  color: #5b4bdb;
+  cursor: default;
+}
+
+.deck-sidebar-card-icons .delete-icon {
+  color: #c0392b;
+}
+
+.deck-sidebar-card-icons .delete-icon:hover {
+  background: #fff1f0;
+}
+
+.deck-sidebar-card-icons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.deck-sidebar-empty {
+  padding: 15px 5px;
+  color: #6b6a7d;
+  font-size: 13px;
+  text-align: center;
+}
+
+.deck-page-message {
+  padding: 50px;
+  color: #6b6a7d;
+  text-align: center;
+}
+
+.deck-rating {
+  margin-top: 0;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 430px;
+  padding: 15px 18px;
+  background: #ffffff;
+  border: 1px solid #e8e6f0;
+  border-radius: 12px;
+}
+
+.deck-rating-overview {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.deck-rating-score strong {
+  font-size: 27px;
+  color: #29243d;
+}
+
+.deck-rating-score.score-1 strong {
+  color: #1c7540;
+}
+
+.deck-rating-score.score-2 strong {
+  color: #3f7a1a;
+}
+
+.deck-rating-score.score-3 strong {
+  color: #7f6200;
+}
+
+.deck-rating-score.score-4 strong {
+  color: #b04a00;
+}
+
+.deck-rating-score.score-5 strong {
+  color: #b83232;
+}
+
+.deck-rating-score span {
+  color: #6b6a7d;
+  font-size: 14px;
+}
+
+.deck-rating-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.deck-rating-details strong {
+  font-size: 13px;
+  color: #353044;
+}
+
+.deck-rating-details span {
+  font-size: 12px;
+  color: #6b6a7d;
+}
+
+.deck-rating-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #e5e1f2;
+  border-radius: 8px;
+  background: #f8f7fc;
+  color: #6554a4;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.deck-rating-button:hover {
+  background: #f0edff;
+}
+
+.deck-rating-button span {
+  font-size: 18px;
+}
+
+.deck-rating-picker {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid #eeecf3;
+}
+
+.deck-rating-picker > p {
+  margin: 0 0 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #353044;
+}
+
+.deck-rating-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.deck-rating-options button {
+  min-width: 0;
+  padding: 10px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e8e6f0;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.deck-rating-options button strong {
+  font-size: 17px;
+}
+
+.deck-rating-options button span {
+  font-size: 9px;
+  text-align: center;
+  color: #6b6a7d;
+}
+
+.deck-rating-options button:nth-child(1) strong {
+  color: #1c7540;
+}
+
+.deck-rating-options button:nth-child(2) strong {
+  color: #3f7a1a;
+}
+
+.deck-rating-options button:nth-child(3) strong {
+  color: #7f6200;
+}
+
+.deck-rating-options button:nth-child(4) strong {
+  color: #b04a00;
+}
+
+.deck-rating-options button:nth-child(5) strong {
+  color: #b83232;
+}
+
+.deck-rating-options button:hover,
+.deck-rating-options button.selected {
+  background: #f8f7fc;
+  border-color: #b8a9ed;
+  transform: translateY(-2px);
+}
+
+.deck-rating-options button.selected {
+  background: #f0edff;
+  border-width: 2px;
+}
+
+.deck-rating-options button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.deck-rating-your-score {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #6b6a7d;
+}
+
+.deck-rating-status {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+  color: #6b6a7d !important;
+}
+
+.study-card-helpfulness {
+  position: relative;
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 15px;
+  box-sizing: border-box;
+  border: 1px solid #e5e5ed;
+  border-radius: 9px;
+  background: white;
+}
+
+.helpfulness-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #55536a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.helpfulness-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.helpfulness-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #dedee8;
+  border-radius: 7px;
+  background: white;
+  color: #6b6a7d;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.helpfulness-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.helpfulness-up:hover,
+.helpfulness-up.selected {
+  border-color: #8bc9a5;
+  background: #edf8f1;
+  color: #1c7540;
+}
+
+.helpfulness-down:hover,
+.helpfulness-down.selected {
+  border-color: #e5aaaa;
+  background: #fff1f0;
+  color: #c0392b;
+}
+
+.helpfulness-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.helpfulness-percentage {
+  margin-left: auto;
+  color: #6b6a7d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.helpfulness-status {
+  display: block;
+  margin-top: 8px;
+  color: #6b6a7d;
+  font-size: 11px;
+}
+
+.study-card-helpfulness .add-card-error {
+  margin-top: 8px;
+}
+
+.deck-back-button {
+  align-self: flex-start;
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.deck-sidebar-card {
+  position: relative;
+  padding-right: 48px;
+}
+
+.deck-sidebar-card-icons {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.deck-sidebar-card-icons svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deck-sidebar-card-icons .creator-icon {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5b4bdb;
+}
+
+.deck-sidebar-card-icons .delete-icon {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #c0392b;
+  cursor: pointer;
+}
+
+.deck-sidebar-card-icons .delete-icon:hover {
+  background: #fff1f0;
+}
+
+.deck-sidebar-card-icons .delete-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.deck-card-sort {
+  width: 100%;
+  padding: 10px 11px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+  border: 1px solid #dedee8;
+  border-radius: 8px;
+  background: white;
+  color: #55536a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.deck-card-sort:focus {
+  outline: none;
+  border-color: #5b4bdb;
+}
+
+.deck-sidebar-card .deck-card-helpfulness {
+  display: block;
+  position: static;
+  min-width: 0;
+  padding: 0;
+  margin-top: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+/* Let the title take the free space and wrap instead of being squeezed
+   into a sliver beside the rating box. */
+.deck-title-area {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.deck-page-header h1 {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  .deck-page-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  /* Back button, then title, then rating: each on its own row. */
+  .deck-title-area {
+    flex-basis: 100%;
+  }
+
+  .deck-header-right {
+    width: 100%;
+    margin-left: 0;
+    flex-shrink: 1;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .deck-header-right .deck-rating {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 430px;
+  }
+
+  .deck-page-content {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .deck-card-sidebar {
+    max-height: 500px;
+    margin-top: 0;
+  }
+
+  /* Finger-sized touch targets. */
+  .deck-back-button,
+  .deck-card-controls button {
+    min-height: 44px;
+  }
+
+  .deck-card-controls button {
+    min-width: 110px;
+  }
+
+  .helpfulness-button,
+  .study-card-delete,
+  .difficulty-toggle,
+  .add-card-button {
+    min-height: 40px;
+  }
+
+  .helpfulness-actions {
+    flex-wrap: wrap;
+  }
+
+  .deck-sidebar-card-icons .delete-icon,
+  .deck-sidebar-card-icons .creator-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .deck-sidebar-card {
+    padding-right: 60px;
+  }
+
+  .deck-rating-options button {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 550px) {
+  .deck-page {
+    padding: 16px 16px 32px;
+  }
+
+  .study-flashcard {
+    padding: 20px 16px;
+  }
+
+  .study-flashcard-text {
+    font-size: 18px;
+  }
+
+  .deck-rating-options {
+    gap: 5px;
+  }
+
+  .deck-rating-options button span {
+    font-size: 10px;
+  }
+}

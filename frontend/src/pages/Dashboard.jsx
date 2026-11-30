@@ -1,174 +1,358 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import Navbar from "../components/dashboard/Navbar";
+import ClassPanel from "../components/dashboard/ClassPanel";
+import DeckPanel from "../components/dashboard/DeckPanel";
+import ClassSettingsPanel from "../components/dashboard/ClassSettingsPanel";
+
 import "./Dashboard.css";
 
+const API_BASE = "";
+
+function getStoredUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem("user") || "null");
+  } catch {
+    return null;
+  }
+}
+
+function getId(value) {
+  if (!value) return "";
+  return String(typeof value === "object" ? value._id : value);
+}
+
+function checkClassOwnership(classItem, userId) {
+  return getId(classItem.owner) === getId(userId);
+}
+
 function Dashboard() {
-    const [view, setView] = useState("home");
-    const [classCode, setClassCode] = useState("");
-    const [classes, setClasses] = useState([]);
-    const [decks, setDecks] = useState([]);
-    const [selectedClass, setSelectedClass] = useState(null);
+  const [user] = useState(getStoredUser);
 
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const [classes, setClasses] = useState([]);
+  const [selectedClass, setSelectedClass] = useState(null);
+  const [decks, setDecks] = useState([]);
 
-    function logout() {
-        localStorage.removeItem("user");
-        window.location.href = "/";
+  const [loadingClasses, setLoadingClasses] = useState(true);
+  const [loadingDecks, setLoadingDecks] = useState(false);
+  const [error, setError] = useState("");
+
+  const [managingClass, setManagingClass] = useState(null);
+
+  useEffect(() => {
+    async function loadClasses() {
+      if (!user?._id) {
+        setError("Unable to identify the logged-in user. Please log in again.");
+        setLoadingClasses(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_BASE}/classes/user/${user._id}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || data.error || "Unable to load classes.");
+        }
+
+        const userClasses = (data.classes || []).map((classItem) => ({
+          ...classItem,
+          isOwner: checkClassOwnership(classItem, user._id),
+        }));
+
+        setClasses(userClasses);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoadingClasses(false);
+      }
     }
 
-    function joinClass(e) {
-        e.preventDefault();
+    loadClasses();
+  }, [user]);
 
-        if (!classCode.trim()) return;
+  useEffect(() => {
+    let cancelled = false;
 
-        // Backend class-joining functionality will go here.
-        console.log("Class code submitted:", classCode);
+    async function loadDecks() {
+      if (!selectedClass?._id) {
+        setDecks([]);
+        return;
+      }
+
+      setLoadingDecks(true);
+      setError("");
+
+      try {
+        const response = await fetch(
+          `${API_BASE}/classes/${selectedClass._id}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || data.error || "Unable to load class.");
+        }
+
+        if (!cancelled) {
+          const classDecks = data.class?.decks || data.decks || [];
+          setDecks(classDecks);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+          setDecks([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingDecks(false);
+        }
+      }
     }
 
-    function openClass(classItem) {
-        setSelectedClass(classItem);
-        setView("class");
-    }
+    loadDecks();
 
-    return (
-        <div className="dashboard">
-            <header className="dashboard-header">
-                <div className="dashboard-brand">StudyHub</div>
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedClass]);
 
-                <div className="user-info">
-                    <div>
-                        <strong>{user.firstName} {user.lastName}</strong>
-                        <span>@{user.login}</span>
-                    </div>
+  function handleSelectClass(classItem) {
+    setSelectedClass(classItem);
+    setManagingClass(null);
+    setError("");
+  }
 
-                    <button className="logout-button" onClick={logout}>
-                        Log Out
-                    </button>
-                </div>
-            </header>
+  function handleManageClass(classItem) {
+    setManagingClass(classItem);
+    setError("");
+  }
 
-            <div className="dashboard-layout">
-                <main className="dashboard-main">
+  function handleBackToDecks() {
+    setManagingClass(null);
+  }
 
-                    {view === "home" && (
-                        <>
-                            <div className="dashboard-heading">
-                                <h1>Dashboard</h1>
-                                <p>Manage your classes and study materials.</p>
-                            </div>
+  function handleClassUpdated(updatedClass) {
+    const updatedClassWithOwnership = {
+      ...updatedClass,
+      isOwner: checkClassOwnership(updatedClass, user._id),
+    };
 
-                            <section className="dashboard-section">
-                                <h2>Join a Class</h2>
-                                <p>Enter a class code to join an existing class.</p>
-
-                                <form className="join-class-form" onSubmit={joinClass}>
-                                    <input
-                                        type="text"
-                                        value={classCode}
-                                        onChange={(e) => setClassCode(e.target.value)}
-                                        placeholder="Enter class code"
-                                        required
-                                    />
-
-                                    <button type="submit" className="primary-button">
-                                        Join Class
-                                    </button>
-                                </form>
-                            </section>
-
-                            <section className="dashboard-section">
-                                <h2>Study Materials</h2>
-                                <p>Browse your available flashcard decks.</p>
-
-                                <button
-                                    className="primary-button"
-                                    onClick={() => setView("decks")}
-                                >
-                                    View All Decks
-                                </button>
-                            </section>
-                        </>
-                    )}
-
-                    {view === "decks" && (
-                        <>
-                            <button
-                                className="back-button"
-                                onClick={() => setView("home")}
-                            >
-                                ← Dashboard
-                            </button>
-
-                            <div className="dashboard-heading">
-                                <h1>All Decks</h1>
-                                <p>Browse your available flashcard decks.</p>
-                            </div>
-
-                            {decks.length === 0 ? (
-                                <p>No decks available yet.</p>
-                            ) : (
-                                <div className="deck-list">
-                                    {decks.map((deck) => (
-                                        <div className="deck-card" key={deck.id}>
-                                            <h3>{deck.name}</h3>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </>
-                    )}
-
-                    {view === "class" && selectedClass && (
-                        <>
-                            <button
-                                className="back-button"
-                                onClick={() => setView("home")}
-                            >
-                                ← Dashboard
-                            </button>
-
-                            <div className="dashboard-heading">
-                                <h1>{selectedClass.name}</h1>
-                                <p>{selectedClass.courseCode}</p>
-                            </div>
-
-                            <h2>Class Decks</h2>
-                            <p>No decks available yet.</p>
-                        </>
-                    )}
-
-                </main>
-
-                <aside className="class-sidebar">
-                    <h2>My Classes</h2>
-
-                    <div className="sidebar-class-list">
-                        {classes.length === 0 ? (
-                            <p>You haven't joined any classes yet.</p>
-                        ) : (
-                            classes.map((classItem) => (
-                                <button
-                                    key={classItem.id}
-                                    className="sidebar-class"
-                                    onClick={() => openClass(classItem)}
-                                >
-                                    <strong>{classItem.name}</strong>
-                                    <span>{classItem.courseCode}</span>
-                                </button>
-                            ))
-                        )}
-                    </div>
-
-                    <button
-                        className="sidebar-join-button"
-                        onClick={() => setView("home")}
-                    >
-                        + Join a Class
-                    </button>
-                </aside>
-            </div>
-        </div>
+    setClasses((previousClasses) =>
+      previousClasses.map((item) =>
+        item._id === updatedClass._id
+          ? { ...item, ...updatedClassWithOwnership }
+          : item
+      )
     );
+
+    setSelectedClass((previous) =>
+      previous?._id === updatedClass._id
+        ? { ...previous, ...updatedClassWithOwnership }
+        : previous
+    );
+
+    setManagingClass(updatedClassWithOwnership);
+  }
+
+  async function handleAddClass(classData) {
+    const response = await fetch(`${API_BASE}/classes`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...classData,
+        ownerId: user._id,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Unable to create class.");
+    }
+
+    const newClass = {
+      ...(data.class || data),
+      isOwner: true,
+    };
+
+    setClasses((current) => [...current, newClass]);
+    setSelectedClass(newClass);
+    setManagingClass(null);
+
+    return newClass;
+  }
+
+  async function handleJoinClass(classCode) {
+    const response = await fetch(`${API_BASE}/classes/join`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        classCode,
+        userId: user._id,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Unable to join class.");
+    }
+
+    const rawClass = data.class || data;
+
+    const joinedClass = {
+      ...rawClass,
+      isOwner: checkClassOwnership(rawClass, user._id),
+    };
+
+    setClasses((current) => {
+      const alreadyJoined = current.some(
+        (item) => item._id === joinedClass._id
+      );
+
+      return alreadyJoined
+        ? current.map((item) =>
+            item._id === joinedClass._id ? joinedClass : item
+          )
+        : [...current, joinedClass];
+    });
+
+    setSelectedClass(joinedClass);
+    setManagingClass(null);
+
+    return joinedClass;
+  }
+
+  async function handleAddDeck(deckData) {
+    if (!selectedClass?._id) {
+      throw new Error("Please select a class first.");
+    }
+
+    const response = await fetch(`${API_BASE}/decks`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...deckData,
+        userId: user._id,
+        classId: selectedClass._id,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Unable to create deck.");
+    }
+
+    const newDeck = data.deck || data;
+
+    setDecks((current) => [...current, newDeck]);
+
+    setSelectedClass((current) => {
+      if (!current || current._id !== selectedClass._id) {
+        return current;
+      }
+
+      return {
+        ...current,
+        decks: [...(current.decks || []), newDeck],
+      };
+    });
+
+    return newDeck;
+  }
+
+  function handleLogout() {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    window.location.href = "/";
+  }
+
+  function handleSelectDeck(deck) {
+    window.location.href = `/deck/${deck._id}`;
+  }
+
+  if (!user) {
+    return <p>Please log in to access your dashboard.</p>;
+  }
+
+  return (
+    <main className="dashboard-page">
+      <Navbar user={user} onLogout={handleLogout} />
+
+      <section className="dashboard-content">
+        <div className="dashboard-welcome">
+          <p className="dashboard-eyebrow">YOUR STUDY SPACE</p>
+
+          <h1>
+            Welcome back, {user.firstName || user.login}.
+          </h1>
+
+          <p>
+            Choose a class and find a deck to start studying.
+          </p>
+        </div>
+
+        {error && (
+          <div className="dashboard-error">
+            {error}
+          </div>
+        )}
+
+        <div className="dashboard-layout">
+          <section>
+            {loadingClasses ? (
+              <div className="dashboard-panel">
+                <p>Loading classes...</p>
+              </div>
+            ) : (
+              <ClassPanel
+                classes={classes}
+                selectedClass={selectedClass}
+                onSelectClass={handleSelectClass}
+                onManageClass={handleManageClass}
+                onAddClass={handleAddClass}
+                onJoinClass={handleJoinClass}
+              />
+            )}
+          </section>
+
+          <div className="dashboard-decks">
+            {managingClass ? (
+              <ClassSettingsPanel
+                classItem={managingClass}
+                user={user}
+                onBack={handleBackToDecks}
+                onClassUpdated={handleClassUpdated}
+              />
+            ) : loadingDecks ? (
+              <section className="dashboard-panel">
+                <p>Loading decks...</p>
+              </section>
+            ) : (
+              <DeckPanel
+                selectedClass={selectedClass}
+                decks={decks}
+                onSelectDeck={handleSelectDeck}
+                onAddDeck={handleAddDeck}
+              />
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 export default Dashboard;

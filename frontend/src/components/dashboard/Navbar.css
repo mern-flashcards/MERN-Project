@@ -1,0 +1,114 @@
+.dashboard-navbar {
+  min-height: 70px;
+  padding: 10px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  background: white;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.dashboard-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-brand h1 {
+  margin: 0;
+  font-size: 22px;
+  color: #252538;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #5b4bdb;
+  color: white;
+  border-radius: 9px;
+  font-weight: bold;
+  font-size: 19px;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.logout-button {
+  padding: 9px 16px;
+  border: 1px solid #dedee7;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.logout-button:hover {
+  background: #f5f5f8;
+}
+
+
+.admin-button {
+  padding: 9px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #5b4bdb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-button:hover {
+  background: #4939c4;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .dashboard-navbar {
+    padding: 10px 16px;
+  }
+
+  .navbar-right {
+    gap: 10px;
+  }
+
+  /* The welcome heading already greets the user by name. */
+  .navbar-right .user-details {
+    display: none;
+  }
+
+  .admin-button,
+  .logout-button {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .dashboard-brand {
+    gap: 9px;
+  }
+
+  .dashboard-brand h1 {
+    font-size: 18px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  .navbar-right .user-info {
+    display: none;
+  }
+}

@@ -85,6 +85,7 @@ function Register() {
   }
 
   return (
+    <main>
     <div className="register-page">
 
       {/* LEFT SIDE: Branding and decorative content */}
@@ -115,7 +116,7 @@ function Register() {
 
             <div className="register-preview-card preview-front">
               <span>YOUR LEARNING JOURNEY</span>
-              <h3>Small steps lead to big progress.</h3>
+              <h2>Small steps lead to big progress.</h2>
 
               <div className="preview-progress">
                 <div></div>
@@ -142,7 +143,7 @@ function Register() {
           </div>
 
           <div className="register-heading">
-            <span className="register-eyebrow">GET STARTED</span>
+            <span className="register-eyebrow" id="prompt">GET STARTED</span>
             <h2>Create your account</h2>
             <p>Join us and start building your knowledge.</p>
           </div>
@@ -210,7 +211,7 @@ function Register() {
             />
 
             <button
-              type="button"
+              type="button" class="toggle-password"
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? "Hide" : "Show"}
@@ -232,7 +233,7 @@ function Register() {
             />
 
             <button
-              type="button"
+              type="button" class="toggle-password"
               onClick={() =>
                 setShowConfirmPassword(!showConfirmPassword)
               }
@@ -261,6 +262,7 @@ function Register() {
         </form>
       </section>
     </div>
+    </main>
   );
 }
 

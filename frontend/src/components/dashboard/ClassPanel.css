@@ -1,0 +1,131 @@
+.dashboard-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e9e9ef;
+  border-radius: 14px;
+  background: white;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #252538;
+}
+
+.panel-heading p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: #6b6a7d;
+}
+
+.panel-count {
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #f0eefc;
+  color: #5141c8;
+  font-size: 12px;
+}
+
+.panel-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  margin-bottom: 16px;
+  border: 1px solid #e1e1e9;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+}
+
+.panel-search:focus {
+  border-color: #8b7ee8;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.panel-empty {
+  color: #6b6a7d;
+  font-size: 13px;
+}
+
+.class-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.panel-primary-button,
+.panel-secondary-button {
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.panel-primary-button {
+  border: 1px solid #5b4bdb;
+  background: #5b4bdb;
+  color: white;
+}
+
+.panel-secondary-button {
+  border: 1px solid #dedee7;
+  background: white;
+  color: #444456;
+}
+
+.class-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #e9e9ef;
+  border-radius: 10px;
+  background: #fafaff;
+}
+
+.class-form h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.class-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #e1e1e9;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.class-form-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.class-form-buttons button {
+  padding: 8px 12px;
+  border: 1px solid #dedee7;
+  border-radius: 7px;
+  background: white;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.class-form-buttons button[type="submit"] {
+  border-color: #5b4bdb;
+  background: #5b4bdb;
+  color: white;
+}
