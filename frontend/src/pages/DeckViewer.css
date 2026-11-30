@@ -895,6 +895,17 @@
   .deck-card-sidebar {
     max-height: 500px;
   }
+
+  /* The -40px lift above tucks the study column into the empty space under
+     the title on wide screens. Once the layout stacks, the rating box sits
+     directly above, so the lift drags the counter and Prev/Next into it. */
+  .deck-card-counter,
+  .study-flashcard,
+  .study-card-meta,
+  .deck-card-controls,
+  .study-card-helpfulness {
+    top: 0;
+  }
 }
 
 @media (max-width: 600px) {

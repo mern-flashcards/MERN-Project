@@ -71,7 +71,7 @@
 
 .class-settings-members-heading span {
   font-size: 12px;
-  color: #858597;
+  color: #6b6a7d;
 }
 
 .class-settings-members {
@@ -105,7 +105,7 @@
 
 .class-settings-member span {
   font-size: 12px;
-  color: #858597;
+  color: #6b6a7d;
 }
 
 .class-settings-owner {
@@ -143,12 +143,12 @@
 
 .class-settings-message {
   margin: 0;
-  color: #27834a;
+  color: #1c7540;
   font-size: 13px;
 }
 
 .class-settings-empty {
   margin: 0;
-  color: #858597;
+  color: #6b6a7d;
   font-size: 13px;
 }

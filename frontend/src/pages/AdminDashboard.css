@@ -33,7 +33,7 @@
 
 .admin-heading p:last-child {
   margin-top: 10px;
-  color: #858597;
+  color: #6b6a7d;
   font-size: 14px;
 }
 
@@ -54,7 +54,7 @@
 .admin-stat span {
   display: block;
   margin-bottom: 10px;
-  color: #858597;
+  color: #6b6a7d;
   font-size: 13px;
 }
 
@@ -116,7 +116,7 @@
 .admin-table th {
   padding: 15px 18px;
   background: #fafaff;
-  color: #858597;
+  color: #6b6a7d;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -157,7 +157,7 @@
 
 .admin-status.active {
   background: #e8f7ee;
-  color: #21834a;
+  color: #1c7540;
 }
 
 .admin-status.disabled {
@@ -193,7 +193,7 @@
 
 .admin-action-button.enable {
   border-color: #ccebd7;
-  color: #21834a;
+  color: #1c7540;
 }
 
 .admin-action-button.delete {
@@ -202,14 +202,14 @@
 }
 
 .admin-you {
-  color: #858597;
+  color: #6b6a7d;
   font-size: 12px;
 }
 
 .admin-loading,
 .admin-empty {
   padding: 30px 24px;
-  color: #858597;
+  color: #6b6a7d;
   font-size: 14px;
 }
 
@@ -230,7 +230,7 @@
 .admin-message {
   border: 1px solid #ccebd7;
   background: #effaf3;
-  color: #21834a;
+  color: #1c7540;
 }
 
 @media (max-width: 800px) {

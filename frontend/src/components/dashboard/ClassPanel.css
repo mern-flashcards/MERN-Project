@@ -22,7 +22,7 @@
 .panel-heading p {
   margin: 5px 0 0;
   font-size: 13px;
-  color: #858597;
+  color: #6b6a7d;
 }
 
 .panel-count {
@@ -55,7 +55,7 @@
 }
 
 .panel-empty {
-  color: #858597;
+  color: #6b6a7d;
   font-size: 13px;
 }
 
