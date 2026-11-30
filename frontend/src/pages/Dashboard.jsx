@@ -37,6 +37,7 @@ function Dashboard() {
   const [loadingClasses, setLoadingClasses] = useState(true);
   const [loadingDecks, setLoadingDecks] = useState(false);
   const [error, setError] = useState("");
+  const [deletingDeckId, setDeletingDeckId] = useState(null);
 
   const [managingClass, setManagingClass] = useState(null);
 
@@ -49,10 +50,7 @@ function Dashboard() {
       }
 
       try {
-        const response = await fetch(
-          `${API_BASE}/classes/user/${user._id}`
-        );
-
+        const response = await fetch(`${API_BASE}/classes/user/${user._id}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -88,10 +86,7 @@ function Dashboard() {
       setError("");
 
       try {
-        const response = await fetch(
-          `${API_BASE}/classes/${selectedClass._id}`
-        );
-
+        const response = await fetch(`${API_BASE}/classes/${selectedClass._id}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -162,9 +157,7 @@ function Dashboard() {
   async function handleAddClass(classData) {
     const response = await fetch(`${API_BASE}/classes`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...classData,
         ownerId: user._id,
@@ -192,9 +185,7 @@ function Dashboard() {
   async function handleJoinClass(classCode) {
     const response = await fetch(`${API_BASE}/classes/join`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         classCode,
         userId: user._id,
@@ -215,9 +206,7 @@ function Dashboard() {
     };
 
     setClasses((current) => {
-      const alreadyJoined = current.some(
-        (item) => item._id === joinedClass._id
-      );
+      const alreadyJoined = current.some((item) => item._id === joinedClass._id);
 
       return alreadyJoined
         ? current.map((item) =>
@@ -239,9 +228,7 @@ function Dashboard() {
 
     const response = await fetch(`${API_BASE}/decks`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...deckData,
         userId: user._id,
@@ -273,6 +260,44 @@ function Dashboard() {
     return newDeck;
   }
 
+  async function handleDeleteDeck(deck) {
+    setDeletingDeckId(deck._id);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE}/decks/${deck._id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user._id }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || "Unable to delete deck.");
+      }
+
+      setDecks((current) =>
+        current.filter((item) => getId(item) !== getId(deck))
+      );
+
+      setSelectedClass((current) => {
+        if (!current) return current;
+
+        return {
+          ...current,
+          decks: (current.decks || []).filter(
+            (item) => getId(item) !== getId(deck)
+          ),
+        };
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingDeckId(null);
+    }
+  }
+
   function handleLogout() {
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("token");
@@ -295,20 +320,12 @@ function Dashboard() {
         <div className="dashboard-welcome">
           <p className="dashboard-eyebrow">YOUR STUDY SPACE</p>
 
-          <h1>
-            Welcome back, {user.firstName || user.login}.
-          </h1>
+          <h1>Welcome back, {user.firstName || user.login}.</h1>
 
-          <p>
-            Choose a class and find a deck to start studying.
-          </p>
+          <p>Choose a class and find a deck to start studying.</p>
         </div>
 
-        {error && (
-          <div className="dashboard-error">
-            {error}
-          </div>
-        )}
+        {error && <div className="dashboard-error">{error}</div>}
 
         <div className="dashboard-layout">
           <section>
@@ -344,8 +361,11 @@ function Dashboard() {
               <DeckPanel
                 selectedClass={selectedClass}
                 decks={decks}
+                user={user}
                 onSelectDeck={handleSelectDeck}
                 onAddDeck={handleAddDeck}
+                onDeleteDeck={handleDeleteDeck}
+                deletingDeckId={deletingDeckId}
               />
             )}
           </div>

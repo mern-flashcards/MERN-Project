@@ -1,13 +1,12 @@
+
 .create-deck-button {
   width: 100%;
   margin: 12px 0;
   padding: 11px;
-
   border: none;
   border-radius: 8px;
   background: #5b4bdb;
   color: white;
-
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -24,7 +23,6 @@
   gap: 10px;
   margin: 12px 0;
   padding: 15px;
-
   border: 1px solid #e5e5ed;
   border-radius: 10px;
   background: #faf9ff;
@@ -40,10 +38,8 @@
 .create-deck-form textarea {
   width: 100%;
   padding: 10px;
-
   border: 1px solid #dedee8;
   border-radius: 7px;
-
   font-family: inherit;
   font-size: 13px;
   box-sizing: border-box;
@@ -110,6 +106,54 @@
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+
+.deck-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.deck-list-item > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.delete-icon:hover {
+  background: #fff0f0;
+  color: #d93025;
+}
+
+.delete-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.delete-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @media (max-width: 550px) {

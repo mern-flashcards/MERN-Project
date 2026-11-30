@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import DeckCard from "./DeckCard";
 import "./DeckPanel.css";
 
+function getId(value) {
+  if (!value) return "";
+  return String(typeof value === "object" ? value._id : value);
+}
+
 function getAverageDifficulty(deck) {
   if (typeof deck.ratingStats?.averageDifficulty === "number") {
     return deck.ratingStats.averageDifficulty;
@@ -25,8 +30,11 @@ function getAverageDifficulty(deck) {
 function DeckPanel({
   selectedClass,
   decks = [],
+  user,
   onSelectDeck,
   onAddDeck,
+  onDeleteDeck,
+  deletingDeckId,
 }) {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("original");
@@ -94,14 +102,29 @@ function DeckPanel({
     }
   }
 
+  function canDeleteDeck(deck) {
+    const isDeckOwner = getId(deck.userId) === getId(user?._id);
+    const isClassOwner = getId(selectedClass?.owner) === getId(user?._id);
+
+    return isDeckOwner || isClassOwner;
+  }
+
+  function handleDeleteClick(event, deck) {
+    event.stopPropagation();
+
+    if (!window.confirm(`Delete "${deck.deckName}" and all of its cards?`)) {
+      return;
+    }
+
+    onDeleteDeck(deck);
+  }
+
   return (
     <section className="dashboard-panel deck-panel">
       <div className="panel-heading">
         <div>
           <h2>
-            {selectedClass
-              ? `${selectedClass.name} Decks`
-              : "Class Decks"}
+            {selectedClass ? `${selectedClass.name} Decks` : "Class Decks"}
           </h2>
 
           <p>
@@ -173,9 +196,7 @@ function DeckPanel({
             disabled={creating}
           />
 
-          {error && (
-            <p className="create-deck-error">{error}</p>
-          )}
+          {error && <p className="create-deck-error">{error}</p>}
 
           <div className="create-deck-actions">
             <button type="submit" disabled={creating}>
@@ -200,11 +221,27 @@ function DeckPanel({
       ) : (
         <div className="deck-list">
           {filteredDecks.map(({ deck }) => (
-            <DeckCard
-              key={deck._id}
-              deck={deck}
-              onClick={onSelectDeck}
-            />
+            <div className="deck-list-item" key={deck._id}>
+              <DeckCard
+                deck={deck}
+                onClick={onSelectDeck}
+              />
+
+              {canDeleteDeck(deck) && (
+                <button
+                  type="button"
+                  className="delete-icon"
+                  title="Delete deck"
+                  aria-label={`Delete ${deck.deckName}`}
+                  disabled={deletingDeckId === deck._id}
+                  onClick={(event) => handleDeleteClick(event, deck)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4h8v2m-11 0 1 14h12l1-14M10 10v7m4-7v7" />
+                  </svg>
+                </button>
+              )}
+            </div>
           ))}
 
           {filteredDecks.length === 0 && (
