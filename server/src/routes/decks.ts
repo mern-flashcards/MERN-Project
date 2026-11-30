@@ -464,13 +464,18 @@ router.get('/:deckId', async (req: Request, res: Response): Promise<void> => {
   }
 });
 
-// Delete a deck and its flashcards.
+
+// Delete a deck if the requester owns the deck or its class.
 router.delete('/:deckId', async (req: Request, res: Response): Promise<void> => {
   try {
     const { deckId } = req.params;
+    const { userId } = req.body;
 
-    if (!mongoose.Types.ObjectId.isValid(deckId)) {
-      res.status(400).json({ error: 'Invalid deck ID' });
+    if (
+      !mongoose.Types.ObjectId.isValid(deckId) ||
+      !mongoose.Types.ObjectId.isValid(userId)
+    ) {
+      res.status(400).json({ error: 'Invalid deck or user ID' });
       return;
     }
 
@@ -478,6 +483,20 @@ router.delete('/:deckId', async (req: Request, res: Response): Promise<void> => 
 
     if (!deck) {
       res.status(404).json({ error: 'Deck not found' });
+      return;
+    }
+
+    const isDeckOwner = deck.userId.toString() === userId;
+
+    const associatedClasses = await Class.find({ decks: deckId });
+    const isClassOwner = associatedClasses.some(
+      (classroom: any) => classroom.owner.toString() === userId
+    );
+
+    if (!isDeckOwner && !isClassOwner) {
+      res.status(403).json({
+        error: 'Only the deck creator or class owner can delete this deck'
+      });
       return;
     }
 
@@ -498,5 +517,6 @@ router.delete('/:deckId', async (req: Request, res: Response): Promise<void> => 
     res.status(500).json({ error: 'Unable to delete deck' });
   }
 });
+
 
 export default router;

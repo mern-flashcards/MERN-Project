@@ -365,17 +365,28 @@ router.get('/:deckId', (req, res) => __awaiter(void 0, void 0, void 0, function*
         res.status(500).json({ error: 'Unable to retrieve deck' });
     }
 }));
-// Delete a deck and its flashcards.
+// Delete a deck if the requester owns the deck or its class.
 router.delete('/:deckId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { deckId } = req.params;
-        if (!mongoose_1.default.Types.ObjectId.isValid(deckId)) {
-            res.status(400).json({ error: 'Invalid deck ID' });
+        const { userId } = req.body;
+        if (!mongoose_1.default.Types.ObjectId.isValid(deckId) ||
+            !mongoose_1.default.Types.ObjectId.isValid(userId)) {
+            res.status(400).json({ error: 'Invalid deck or user ID' });
             return;
         }
         const deck = yield Deck_1.default.findById(deckId);
         if (!deck) {
             res.status(404).json({ error: 'Deck not found' });
+            return;
+        }
+        const isDeckOwner = deck.userId.toString() === userId;
+        const associatedClasses = yield Class_1.default.find({ decks: deckId });
+        const isClassOwner = associatedClasses.some((classroom) => classroom.owner.toString() === userId);
+        if (!isDeckOwner && !isClassOwner) {
+            res.status(403).json({
+                error: 'Only the deck creator or class owner can delete this deck'
+            });
             return;
         }
         yield Card_1.default.deleteMany({ deckId });
