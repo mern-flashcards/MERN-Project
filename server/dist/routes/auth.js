@@ -189,6 +189,84 @@ router.get('/verify-email', (req, res) => __awaiter(void 0, void 0, void 0, func
         });
     }
 }));
+// Sends a password reset link
+router.post('/forgot-password', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { email } = req.body;
+        if (!email || typeof email !== 'string' || !email.trim()) {
+            res.status(400).json({
+                message: 'Email address is required'
+            });
+            return;
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = yield User_js_1.default.findOne({ email: normalizedEmail });
+        const genericMessage = 'If an account exists with that email, a password reset link will be sent.';
+        if (!user || !user.isVerified || !user.email) {
+            res.status(200).json({ message: genericMessage });
+            return;
+        }
+        const resetToken = (0, crypto_1.randomBytes)(32).toString('hex');
+        const hashedToken = (0, crypto_1.createHash)('sha256')
+            .update(resetToken)
+            .digest('hex');
+        user.resetPasswordToken = hashedToken;
+        user.resetPasswordTokenExpires = new Date(Date.now() + 60 * 60 * 1000);
+        yield user.save();
+        yield (0, email_js_1.sendPasswordResetEmail)(user.email, resetToken);
+        res.status(200).json({ message: genericMessage });
+    }
+    catch (err) {
+        console.error('Forgot password error:', err);
+        res.status(500).json({
+            message: 'Unable to send password reset email. Please try again.'
+        });
+    }
+}));
+// Resets a user's password using a valid reset token
+router.post('/reset-password', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { token, password } = req.body;
+        if (!token || typeof token !== 'string') {
+            res.status(400).json({
+                message: 'Password reset token is missing or invalid'
+            });
+            return;
+        }
+        if (!password || typeof password !== 'string' || password.length < 8) {
+            res.status(400).json({
+                message: 'Password must be at least 8 characters long'
+            });
+            return;
+        }
+        const hashedToken = (0, crypto_1.createHash)('sha256')
+            .update(token)
+            .digest('hex');
+        const user = yield User_js_1.default.findOne({
+            resetPasswordToken: hashedToken,
+            resetPasswordTokenExpires: { $gt: new Date() }
+        });
+        if (!user) {
+            res.status(400).json({
+                message: 'Password reset link is invalid or has expired'
+            });
+            return;
+        }
+        user.password = yield bcryptjs_1.default.hash(password, 10);
+        user.resetPasswordToken = null;
+        user.resetPasswordTokenExpires = null;
+        yield user.save();
+        res.status(200).json({
+            message: 'Password successfully reset. You can now log in.'
+        });
+    }
+    catch (err) {
+        console.error('Reset password error:', err);
+        res.status(500).json({
+            message: 'Unable to reset password. Please try again.'
+        });
+    }
+}));
 // Logs a user in and issues a JWT
 router.post('/login', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -251,6 +329,10 @@ router.post('/login', (req, res) => __awaiter(void 0, void 0, void 0, function* 
         });
         const userRecord = user.toObject();
         delete userRecord.password;
+        delete userRecord.resetPasswordToken;
+        delete userRecord.resetPasswordTokenExpires;
+        delete userRecord.verificationToken;
+        delete userRecord.verificationTokenExpires;
         res.status(200).json(Object.assign(Object.assign({}, userRecord), { token }));
     }
     catch (err) {

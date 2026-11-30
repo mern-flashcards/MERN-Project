@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema(
@@ -30,6 +31,14 @@ const userSchema = new mongoose.Schema(
       default: null
     },
     verificationTokenExpires: {
+      type: Date,
+      default: null
+    },
+    resetPasswordToken: {
+      type: String,
+      default: null
+    },
+    resetPasswordTokenExpires: {
       type: Date,
       default: null
     },

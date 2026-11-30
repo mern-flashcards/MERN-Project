@@ -36,6 +36,14 @@ const userSchema = new mongoose_1.default.Schema({
         type: Date,
         default: null
     },
+    resetPasswordToken: {
+        type: String,
+        default: null
+    },
+    resetPasswordTokenExpires: {
+        type: Date,
+        default: null
+    },
     classes: [{
             type: mongoose_1.default.Schema.Types.ObjectId,
             ref: 'Class'

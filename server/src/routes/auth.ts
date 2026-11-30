@@ -1,8 +1,12 @@
+
 import User from '../models/User.js';
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'crypto';
-import { sendVerificationEmail } from '../services/email.js';
+import {
+  sendVerificationEmail,
+  sendPasswordResetEmail
+} from '../services/email.js';
 
 const jwt = require('jsonwebtoken');
 
@@ -91,7 +95,6 @@ router.post('/resend-verification', async (req: Request, res: Response) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     const user = await User.findOne({ email: normalizedEmail });
 
     if (!user || user.isVerified) {
@@ -102,7 +105,6 @@ router.post('/resend-verification', async (req: Request, res: Response) => {
     }
 
     const verificationToken = randomBytes(32).toString('hex');
-
     const hashedToken = createHash('sha256')
       .update(verificationToken)
       .digest('hex');
@@ -111,7 +113,6 @@ router.post('/resend-verification', async (req: Request, res: Response) => {
     user.verificationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     await user.save();
-
     await sendVerificationEmail(normalizedEmail, verificationToken);
 
     res.status(200).json({
@@ -148,7 +149,6 @@ router.post('/resend-verification-by-login', async (req: Request, res: Response)
     }
 
     const verificationToken = randomBytes(32).toString('hex');
-
     const hashedToken = createHash('sha256')
       .update(verificationToken)
       .digest('hex');
@@ -157,7 +157,6 @@ router.post('/resend-verification-by-login', async (req: Request, res: Response)
     user.verificationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     await user.save();
-
     await sendVerificationEmail(user.email, verificationToken);
 
     res.status(200).json({
@@ -214,6 +213,103 @@ router.get('/verify-email', async (req: Request, res: Response) => {
 
     res.status(500).json({
       message: 'Unable to verify email'
+    });
+  }
+});
+
+// Sends a password reset link
+router.post('/forgot-password', async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+
+    if (!email || typeof email !== 'string' || !email.trim()) {
+      res.status(400).json({
+        message: 'Email address is required'
+      });
+      return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    const genericMessage =
+      'If an account exists with that email, a password reset link will be sent.';
+
+    if (!user || !user.isVerified || !user.email) {
+      res.status(200).json({ message: genericMessage });
+      return;
+    }
+
+    const resetToken = randomBytes(32).toString('hex');
+    const hashedToken = createHash('sha256')
+      .update(resetToken)
+      .digest('hex');
+
+    user.resetPasswordToken = hashedToken;
+    user.resetPasswordTokenExpires = new Date(Date.now() + 60 * 60 * 1000);
+
+    await user.save();
+    await sendPasswordResetEmail(user.email, resetToken);
+
+    res.status(200).json({ message: genericMessage });
+  } catch (err) {
+    console.error('Forgot password error:', err);
+
+    res.status(500).json({
+      message: 'Unable to send password reset email. Please try again.'
+    });
+  }
+});
+
+// Resets a user's password using a valid reset token
+router.post('/reset-password', async (req: Request, res: Response) => {
+  try {
+    const { token, password } = req.body;
+
+    if (!token || typeof token !== 'string') {
+      res.status(400).json({
+        message: 'Password reset token is missing or invalid'
+      });
+      return;
+    }
+
+    if (!password || typeof password !== 'string' || password.length < 8) {
+      res.status(400).json({
+        message: 'Password must be at least 8 characters long'
+      });
+      return;
+    }
+
+    const hashedToken = createHash('sha256')
+      .update(token)
+      .digest('hex');
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordTokenExpires: { $gt: new Date() }
+    });
+
+    if (!user) {
+      res.status(400).json({
+        message: 'Password reset link is invalid or has expired'
+      });
+      return;
+    }
+
+    user.password = await bcrypt.hash(password, 10);
+    user.resetPasswordToken = null;
+    user.resetPasswordTokenExpires = null;
+
+    await user.save();
+
+    res.status(200).json({
+      message: 'Password successfully reset. You can now log in.'
+    });
+  } catch (err) {
+    console.error('Reset password error:', err);
+
+    res.status(500).json({
+      message: 'Unable to reset password. Please try again.'
     });
   }
 });
@@ -297,6 +393,10 @@ router.post('/login', async (req: Request, res: Response) => {
 
     const userRecord = user.toObject();
     delete userRecord.password;
+    delete userRecord.resetPasswordToken;
+    delete userRecord.resetPasswordTokenExpires;
+    delete userRecord.verificationToken;
+    delete userRecord.verificationTokenExpires;
 
     res.status(200).json({
       ...userRecord,
