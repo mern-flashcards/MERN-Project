@@ -15,6 +15,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const User_js_1 = __importDefault(require("../models/User.js"));
 const express_1 = require("express");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
+const crypto_1 = require("crypto");
+const email_js_1 = require("../services/email.js");
 const jwt = require('jsonwebtoken');
 const router = (0, express_1.Router)();
 // Registers a new user
@@ -27,37 +29,163 @@ router.post('/register', (req, res) => __awaiter(void 0, void 0, void 0, functio
             });
             return;
         }
-        const by_email = yield User_js_1.default.findOne({ email });
-        if (by_email) {
+        const normalizedEmail = email.trim().toLowerCase();
+        const byEmail = yield User_js_1.default.findOne({ email: normalizedEmail });
+        if (byEmail) {
             res.status(403).json({
                 message: 'Email is already in use'
             });
             return;
         }
-        const by_login = yield User_js_1.default.findOne({ login });
-        if (by_login) {
+        const byLogin = yield User_js_1.default.findOne({ login: login.trim() });
+        if (byLogin) {
             res.status(403).json({
                 message: 'Username is already in use'
             });
             return;
         }
+        const verificationToken = (0, crypto_1.randomBytes)(32).toString('hex');
+        const hashedToken = (0, crypto_1.createHash)('sha256')
+            .update(verificationToken)
+            .digest('hex');
         const hashedPassword = yield bcryptjs_1.default.hash(password, 10);
-        yield User_js_1.default.create({
+        const newUser = yield User_js_1.default.create({
             firstName,
             lastName,
-            email,
-            login,
+            email: normalizedEmail,
+            login: login.trim(),
             password: hashedPassword,
-            role: 'user'
+            role: 'user',
+            isVerified: false,
+            verificationToken: hashedToken,
+            verificationTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000)
         });
+        try {
+            yield (0, email_js_1.sendVerificationEmail)(normalizedEmail, verificationToken);
+        }
+        catch (emailError) {
+            yield User_js_1.default.findByIdAndDelete(newUser._id);
+            throw emailError;
+        }
         res.status(201).json({
-            message: 'User successfully created'
+            message: 'Account created. Please check your email to verify your account.'
         });
     }
     catch (err) {
-        console.error(err);
+        console.error('Registration error:', err);
         res.status(500).json({
-            message: 'Internal server error'
+            message: 'Unable to create account or send verification email'
+        });
+    }
+}));
+// Resends an email verification link using an email address
+router.post('/resend-verification', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { email } = req.body;
+        if (!email || typeof email !== 'string') {
+            res.status(400).json({
+                message: 'Email address is required'
+            });
+            return;
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = yield User_js_1.default.findOne({ email: normalizedEmail });
+        if (!user || user.isVerified) {
+            res.status(200).json({
+                message: 'If an unverified account exists with that email, a verification link will be sent.'
+            });
+            return;
+        }
+        const verificationToken = (0, crypto_1.randomBytes)(32).toString('hex');
+        const hashedToken = (0, crypto_1.createHash)('sha256')
+            .update(verificationToken)
+            .digest('hex');
+        user.verificationToken = hashedToken;
+        user.verificationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        yield user.save();
+        yield (0, email_js_1.sendVerificationEmail)(normalizedEmail, verificationToken);
+        res.status(200).json({
+            message: 'A new verification email has been sent.'
+        });
+    }
+    catch (err) {
+        console.error('Resend verification error:', err);
+        res.status(500).json({
+            message: 'Unable to send verification email'
+        });
+    }
+}));
+// Resends an email verification link using a username
+router.post('/resend-verification-by-login', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { login } = req.body;
+        if (!login || typeof login !== 'string') {
+            res.status(400).json({
+                message: 'Username is required'
+            });
+            return;
+        }
+        const user = yield User_js_1.default.findOne({ login: login.trim() });
+        if (!user || user.isVerified || !user.email) {
+            res.status(200).json({
+                message: 'If an unverified account exists, a verification email will be sent.'
+            });
+            return;
+        }
+        const verificationToken = (0, crypto_1.randomBytes)(32).toString('hex');
+        const hashedToken = (0, crypto_1.createHash)('sha256')
+            .update(verificationToken)
+            .digest('hex');
+        user.verificationToken = hashedToken;
+        user.verificationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        yield user.save();
+        yield (0, email_js_1.sendVerificationEmail)(user.email, verificationToken);
+        res.status(200).json({
+            message: 'A new verification email has been sent. Please check your inbox.'
+        });
+    }
+    catch (err) {
+        console.error('Resend verification by username error:', err);
+        res.status(500).json({
+            message: 'Unable to send verification email'
+        });
+    }
+}));
+// Verifies a user's email address
+router.get('/verify-email', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const token = req.query.token;
+        if (typeof token !== 'string' || !token) {
+            res.status(400).json({
+                message: 'Verification token is missing or invalid'
+            });
+            return;
+        }
+        const hashedToken = (0, crypto_1.createHash)('sha256')
+            .update(token)
+            .digest('hex');
+        const user = yield User_js_1.default.findOne({
+            verificationToken: hashedToken,
+            verificationTokenExpires: { $gt: new Date() }
+        });
+        if (!user) {
+            res.status(400).json({
+                message: 'Verification link is invalid or has expired'
+            });
+            return;
+        }
+        user.isVerified = true;
+        user.verificationToken = null;
+        user.verificationTokenExpires = null;
+        yield user.save();
+        res.status(200).json({
+            message: 'Email successfully verified. You can now log in.'
+        });
+    }
+    catch (err) {
+        console.error('Email verification error:', err);
+        res.status(500).json({
+            message: 'Unable to verify email'
         });
     }
 }));
@@ -99,6 +227,12 @@ router.post('/login', (req, res) => __awaiter(void 0, void 0, void 0, function* 
         if (!auth) {
             res.status(401).json({
                 message: 'Invalid username or password'
+            });
+            return;
+        }
+        if (!user.isVerified) {
+            res.status(403).json({
+                message: 'Please verify your email address before logging in'
             });
             return;
         }
