@@ -130,6 +130,7 @@ function DeckPanel({
             <select
               className="deck-sort"
               value={sortBy}
+              aria-label="Deck sorting method"
               onChange={(event) => setSortBy(event.target.value)}
             >
               <option value="original">Original Order</option>
